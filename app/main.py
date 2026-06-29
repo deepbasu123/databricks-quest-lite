@@ -205,11 +205,10 @@ BADGE_DEFINITIONS = [
 ]
 
 LEVEL_THRESHOLDS = [
-    ("Elite", 5000),
-    ("Platinum", 2000),
-    ("Gold", 800),
-    ("Silver", 300),
-    ("Bronze", 0),
+    ("Gold", 10000),
+    ("Silver", 7500),
+    ("Bronze", 5000),
+    ("Starter", 0),
 ]
 
 
@@ -217,7 +216,7 @@ def get_level(points: int) -> str:
     for name, threshold in LEVEL_THRESHOLDS:
         if points >= threshold:
             return name
-    return "Bronze"
+    return "Starter"
 
 
 def get_level_progress(points: int) -> dict:
@@ -232,7 +231,7 @@ def get_level_progress(points: int) -> dict:
                 "level_ceiling": next_threshold,
                 "progress_pct": min(100, int((points - threshold) / max(1, next_threshold - threshold) * 100)),
             }
-    return {"level": "Bronze", "current_points": 0, "level_floor": 0, "level_ceiling": 300, "progress_pct": 0}
+    return {"level": "Starter", "current_points": 0, "level_floor": 0, "level_ceiling": 5000, "progress_pct": 0}
 
 
 def get_user_email(request: Request) -> str:
@@ -553,6 +552,17 @@ async def get_profile(request: Request):
         if profiles:
             profile = profiles[0]
             profile["level_progress"] = get_level_progress(int(profile.get("total_points", 0)))
+            # Personal weekly/monthly points (this user's own row only — not a ranking).
+            try:
+                own = execute_query(
+                    "SELECT weekly_points, monthly_points FROM leaderboard WHERE user_id = %s",
+                    (user,),
+                )
+                profile["weekly_points"] = int(own[0]["weekly_points"]) if own else 0
+                profile["monthly_points"] = int(own[0]["monthly_points"]) if own else 0
+            except Exception:
+                profile["weekly_points"] = 0
+                profile["monthly_points"] = 0
             badges = execute_query(
                 "SELECT * FROM badges WHERE user_id = %s ORDER BY earned_at DESC", (user,)
             )
@@ -572,8 +582,10 @@ def _empty_profile(user: str) -> dict:
         "user_id": user,
         "display_name": user.split("@")[0] if "@" in user else user,
         "total_points": 0,
-        "level": "Bronze",
+        "level": "Starter",
         "level_progress": get_level_progress(0),
+        "weekly_points": 0,
+        "monthly_points": 0,
         "current_streak": 0,
         "max_streak": 0,
         "badge_count": 0,
@@ -604,31 +616,6 @@ async def get_missions(request: Request):
         else:
             m["status"] = "available"
     return {"missions": missions, "user_id": user}
-
-
-@app.get("/api/leaderboard")
-async def get_leaderboard(period: str = "all"):
-    try:
-        if period == "weekly":
-            order_col = "weekly_rank"
-        elif period == "monthly":
-            order_col = "monthly_rank"
-        else:
-            order_col = "all_time_rank"
-
-        rows = execute_query(
-            f"""
-            SELECT user_id, display_name, total_points, weekly_points, monthly_points,
-                   level, all_time_rank, weekly_rank, monthly_rank
-            FROM leaderboard
-            ORDER BY {order_col} ASC
-            LIMIT 10
-            """
-        )
-        return {"leaderboard": rows, "period": period}
-    except Exception as e:
-        logger.warning(f"Leaderboard error: {e}")
-        return {"leaderboard": [], "period": period}
 
 
 @app.get("/api/notifications")

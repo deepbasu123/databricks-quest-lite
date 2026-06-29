@@ -21,11 +21,10 @@ import { QuestCard } from './quest/QuestCard'
 import { EmptyState, ErrorState, Skeleton, SkeletonText } from './quest/States'
 
 const LEVEL_COLORS: Record<string, string> = {
+  Starter: '#94A3B8',
   Bronze: '#CD7F32',
   Silver: '#CBD5E1',
   Gold: '#F5B72E',
-  Platinum: '#A78BFA',
-  Elite: '#FF5F1F',
 }
 
 const BAR_COLORS = ['#FF5F1F', '#00C2D7', '#8B5CF6', '#22C55E', '#F43F5E', '#3B82F6', '#F5B72E', '#EC4899']
@@ -152,7 +151,7 @@ export default function AdminPanel() {
           {[
             { label: 'System Tables', detail: 'Compute, jobs & query telemetry' },
             { label: 'Delta Scoring', detail: 'Point fact & snapshot tables' },
-            { label: 'Lakebase Read Model', detail: 'Low-latency profile & leaderboard' },
+            { label: 'Lakebase Read Model', detail: 'Low-latency profile reads' },
           ].map((src) => (
             <div key={src.label} className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.03] p-4">
               <Database className="mt-0.5 h-5 w-5 shrink-0 text-[#00C2D7]" />

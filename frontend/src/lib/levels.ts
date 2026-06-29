@@ -1,10 +1,9 @@
 // Mirror of the backend LEVEL_THRESHOLDS in app/main.py. Keep in sync.
 export const LEVELS: { name: string; threshold: number }[] = [
-  { name: 'Bronze', threshold: 0 },
-  { name: 'Silver', threshold: 300 },
-  { name: 'Gold', threshold: 800 },
-  { name: 'Platinum', threshold: 2000 },
-  { name: 'Elite', threshold: 5000 },
+  { name: 'Starter', threshold: 0 },
+  { name: 'Bronze', threshold: 5000 },
+  { name: 'Silver', threshold: 7500 },
+  { name: 'Gold', threshold: 10000 },
 ]
 
 export type LevelInfo = {

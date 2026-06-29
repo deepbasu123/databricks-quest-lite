@@ -1,5 +1,5 @@
 bundle:
-  name: databricks-quest
+  name: databricks-quest-lite
 
 sync:
   include:
@@ -12,13 +12,13 @@ variables:
     description: Unity Catalog name for Quest data (auto-created if possible, or create manually)
   quest_schema:
     description: Schema name for Quest scored tables (auto-created by scoring pipeline)
-    default: quest
+    default: quest_lite
   lakebase_host:
     description: Lakebase endpoint host (e.g. ep-xxx.database.us-east-1.cloud.databricks.com)
     default: ""
   lakebase_db:
     description: Lakebase database name
-    default: quest_db
+    default: quest_lite_db
   quest_data_backend:
     description: Adoption data backend — "lakebase" (default) or "warehouse"
     default: lakebase
@@ -26,8 +26,8 @@ variables:
 resources:
   apps:
     databricks_quest:
-      name: databricks-quest
-      description: "Databricks Quest - Gamification app for platform adoption"
+      name: databricks-quest-lite
+      description: "Databricks Quest Lite - Personal platform-adoption tracker for small teams (no leaderboard, no prizes)"
       source_code_path: ./app
       config:
         command:
@@ -60,7 +60,7 @@ resources:
             base_parameters:
               quest_catalog: ${var.quest_catalog}
               quest_schema: ${var.quest_schema}
-              app_name: databricks-quest
+              app_name: databricks-quest-lite
               warehouse_id: ${var.warehouse_id}
             source: WORKSPACE
           environment_key: default
@@ -76,7 +76,7 @@ resources:
               quest_schema: ${var.quest_schema}
               lakebase_host: ${var.lakebase_host}
               lakebase_db: ${var.lakebase_db}
-              app_name: databricks-quest
+              app_name: databricks-quest-lite
             source: WORKSPACE
           environment_key: default
         # Warehouse data backend: start/warm the serverless SQL warehouse each

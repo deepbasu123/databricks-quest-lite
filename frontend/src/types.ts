@@ -4,6 +4,8 @@ export interface UserProfile {
   total_points: number
   level: string
   level_progress: LevelProgress
+  weekly_points?: number
+  monthly_points?: number
   current_streak: number
   max_streak: number
   badge_count: number
@@ -94,7 +96,7 @@ export interface AdminListResponse {
   caller_is_admin: boolean
 }
 
-export type Page = 'dashboard' | 'missions' | 'leaderboard' | 'admin' | 'federation'
+export type Page = 'dashboard' | 'missions' | 'admin'
 
 // ── Multi-workspace federation (ADR_006) ────────────────────────────────────
 

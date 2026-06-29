@@ -2,60 +2,43 @@ import { useState, useEffect, useCallback } from 'react'
 import {
   LayoutDashboard,
   Target,
-  Trophy,
   Settings,
   Bell,
   ChevronRight,
-  Gift,
   Award,
   Layers3,
-  Network,
 } from 'lucide-react'
 import DashboardV2 from './components/DashboardV2'
 import Missions from './components/Missions'
-import Leaderboard from './components/Leaderboard'
 import AdminPanel from './components/AdminPanel'
 import BadgeVault from './components/BadgeVault'
-import Rewards from './components/Rewards'
-import Federation from './components/Federation'
-import HostConsole from './components/HostConsole'
-import EventPlay from './components/EventPlay'
 import { BrandLockup } from './components/brand/BrandLockup'
 import { levelInfo } from './lib/levels'
-import type { Page, UserProfile, Notification, FederationStatus, HealthStatus } from './types'
+import type { Page, UserProfile, Notification, HealthStatus } from './types'
 
-type NavPage = Page | 'badges' | 'rewards'
+type NavPage = Page | 'badges'
 
 type NavItem = { id: NavPage; label: string; icon: typeof LayoutDashboard }
 
 const BASE_NAV_ITEMS: NavItem[] = [
   { id: 'dashboard', label: 'Overview', icon: LayoutDashboard },
   { id: 'missions', label: 'Missions', icon: Target },
-  { id: 'leaderboard', label: 'Leaderboard', icon: Trophy },
   { id: 'badges', label: 'Badges', icon: Award },
-  { id: 'rewards', label: 'Rewards', icon: Gift },
   { id: 'admin', label: 'Admin', icon: Settings },
 ]
 
 const pageTitles: Record<NavPage, { title: string; subtitle: string }> = {
   dashboard: { title: 'Overview', subtitle: 'Your journey to Databricks mastery' },
   missions: { title: 'Missions', subtitle: 'Complete real platform actions and earn adoption points' },
-  leaderboard: { title: 'Leaderboard', subtitle: 'Weekly competition across Databricks platform explorers' },
   badges: { title: 'Badge Vault', subtitle: 'Track achievements and unlock mastery milestones' },
-  rewards: { title: 'Rewards', subtitle: 'Swag, recognition, and weekly prize eligibility' },
   admin: { title: 'Admin', subtitle: 'Platform adoption telemetry and scoring health' },
-  federation: { title: 'Event', subtitle: 'Join an event, play quests, and track your team' },
 }
 
-const masterPageMeta = { title: 'Host Console', subtitle: 'Workspace health, roster, and identity reconciliation' }
-
 const levelColor: Record<string, string> = {
+  Starter: '#94A3B8',
   Bronze: '#CD7F32',
   Silver: '#CBD5E1',
   Gold: '#F5B72E',
-  Platinum: '#A78BFA',
-  Elite: '#FF5F1F',
-  Legend: '#FF5F1F',
 }
 
 export default function App() {
@@ -63,7 +46,6 @@ export default function App() {
   const [profile, setProfile] = useState<UserProfile | null>(null)
   const [notifications, setNotifications] = useState<Notification[]>([])
   const [showNotifs, setShowNotifs] = useState(false)
-  const [federation, setFederation] = useState<FederationStatus | null>(null)
   const [health, setHealth] = useState<HealthStatus | null>(null)
 
   const fetchProfile = useCallback(async () => {
@@ -87,15 +69,6 @@ export default function App() {
     }
   }, [])
 
-  const fetchFederation = useCallback(async () => {
-    try {
-      const res = await fetch('/api/federation/status')
-      if (res.ok) setFederation(await res.json())
-    } catch {
-      // Standalone deployments may not expose this; ignore.
-    }
-  }, [])
-
   const fetchHealth = useCallback(async () => {
     try {
       const res = await fetch('/api/health')
@@ -108,30 +81,16 @@ export default function App() {
   useEffect(() => {
     fetchProfile()
     fetchNotifications()
-    fetchFederation()
     fetchHealth()
-  }, [fetchProfile, fetchNotifications, fetchFederation, fetchHealth])
+  }, [fetchProfile, fetchNotifications, fetchHealth])
 
   // Admin page is gated server-side (QUEST_ADMIN_ALLOWLIST); hide the nav item
-  // unless the profile says this user is an admin. Admin is the last base item,
-  // so dropping it keeps the dashboard/missions indices stable below.
-  const baseNav = BASE_NAV_ITEMS.filter((i) => i.id !== 'admin' || profile?.is_admin)
-  // Event Mode is opt-in and server-driven: the Event nav only appears when the
-  // backend reports it on (federation/status 404s otherwise, leaving this null).
-  const isEventMode = !!federation && federation.event_mode !== false
-  const navItems: NavItem[] = isEventMode
-    ? [
-        baseNav[0],
-        ...(federation?.role === 'child' ? [baseNav[1]] : []),
-        { id: 'federation' as NavPage, label: federation?.role === 'master' ? 'Host Console' : 'Event', icon: Network },
-        ...baseNav.slice(2),
-      ]
-    : baseNav
+  // unless the profile says this user is an admin.
+  const navItems = BASE_NAV_ITEMS.filter((i) => i.id !== 'admin' || profile?.is_admin)
 
-  const activeMeta =
-    page === 'federation' && federation?.role === 'master' ? masterPageMeta : pageTitles[page]
+  const activeMeta = pageTitles[page]
   const totalPoints = profile?.total_points ?? 0
-  const level = profile?.level ?? 'Bronze'
+  const level = profile?.level ?? 'Starter'
   const info = levelInfo(totalPoints)
   const progressPct = profile?.level_progress?.progress_pct ?? info.progressPct
   const nextLevel = info.next?.name ?? 'Max'
@@ -255,28 +214,8 @@ export default function App() {
           <div key={page} className="quest-rise">
             {page === 'dashboard' && <DashboardV2 profile={profile} onRefresh={fetchProfile} notifications={notifications} onNavigate={(p) => setPage(p as NavPage)} />}
             {page === 'missions' && <Missions />}
-            {page === 'leaderboard' && <Leaderboard profile={profile} />}
             {page === 'badges' && <BadgeVault profile={profile} />}
-            {page === 'rewards' && <Rewards profile={profile} />}
             {page === 'admin' && profile?.is_admin && <AdminPanel />}
-            {page === 'federation' && federation &&
-              (federation.role === 'master' ? (
-                federation.event_id || federation.event_slug ? (
-                  // Master gets the full host console (lifecycle, teams,
-                  // attempts, announcements, adjustments, resources, report,
-                  // pack import) with the federation-only panels folded in.
-                  <HostConsole
-                    eventRef={(federation.event_id || federation.event_slug) as string}
-                    federation={federation}
-                  />
-                ) : (
-                  // No event resolved yet — Federation renders the guidance
-                  // empty state (set QUEST_EVENT_SLUG via deploy --event).
-                  <Federation status={federation} />
-                )
-              ) : (
-                <EventPlay federation={federation} />
-              ))}
           </div>
         </main>
       </div>
@@ -286,19 +225,13 @@ export default function App() {
 
 function HealthBadge({ health, isAdmin }: { health: HealthStatus; isAdmin: boolean }) {
   const ok = health.status === 'ok' && health.db_connected
-  const roleLabel =
-    health.role === 'master' ? 'Master' : health.role === 'child' ? 'Child' : 'Standalone'
   return (
     <div
       className="hidden items-center gap-2 rounded-xl border border-white/10 bg-white/[0.035] px-3 py-2 text-xs sm:flex"
-      title={`Backend ${health.status} · DB ${health.db_connected ? 'connected' : 'unreachable'} · role ${health.role} · event mode ${health.event_mode ? 'on' : 'off'}`}
+      title={`Backend ${health.status} · DB ${health.db_connected ? 'connected' : 'unreachable'}`}
     >
       <span className={`h-2 w-2 rounded-full ${ok ? 'bg-emerald-400' : 'bg-[#FB7185]'}`} />
-      {health.event_mode ? (
-        <span className="font-medium text-slate-200">{roleLabel}</span>
-      ) : (
-        <span className="font-medium text-slate-200">Adoption</span>
-      )}
+      <span className="font-medium text-slate-200">Adoption</span>
       {isAdmin && <span className="rounded bg-[#FF5F1F]/15 px-1.5 py-0.5 font-semibold text-[#FF8A3D]">Admin</span>}
     </div>
   )

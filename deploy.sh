@@ -21,7 +21,7 @@
 set -euo pipefail
 
 # ── Defaults ─────────────────────────────────────────────────────────────────
-APP_NAME="databricks-quest"
+APP_NAME="databricks-quest-lite"
 QUEST_CATALOG=""
 QUEST_SCHEMA="quest"
 WAREHOUSE_NAME=""
@@ -338,7 +338,7 @@ while [[ $# -gt 0 ]]; do
       echo "Usage: ./deploy.sh [OPTIONS]"
       echo ""
       echo "Options:"
-      echo "  --app-name NAME       App name (default: databricks-quest)"
+      echo "  --app-name NAME       App name (default: databricks-quest-lite)"
       echo "  --catalog NAME        Unity Catalog name for Quest data"
       echo "  --schema NAME         Schema name (default: quest)"
       echo "  --warehouse NAME      SQL Warehouse name (interactive if omitted)"
@@ -995,13 +995,13 @@ if [ "$DEPLOY_MODE" = "quick" ]; then
     $PROFILE_FLAG 2>/dev/null || true
 
   # Upload app source code to workspace
-  APP_WORKSPACE_PATH="/Workspace/Users/${USER_EMAIL}/databricks-quest/app"
+  APP_WORKSPACE_PATH="/Workspace/Users/${USER_EMAIL}/databricks-quest-lite/app"
   info "Uploading app source to $APP_WORKSPACE_PATH..."
   $CLI workspace import-dir "$SCRIPT_DIR/app" "$APP_WORKSPACE_PATH" \
     --overwrite $PROFILE_FLAG 2>&1 || true
 
   # Upload scoring notebook
-  NB_WORKSPACE_PATH="/Workspace/Users/${USER_EMAIL}/databricks-quest/notebooks"
+  NB_WORKSPACE_PATH="/Workspace/Users/${USER_EMAIL}/databricks-quest-lite/notebooks"
   info "Uploading scoring notebook..."
   $CLI workspace import-dir "$SCRIPT_DIR/notebooks" "$NB_WORKSPACE_PATH" \
     --overwrite $PROFILE_FLAG 2>&1 || true
@@ -1070,11 +1070,11 @@ print('OK')
   cp "$BUNDLE_FILE" "${BUNDLE_FILE}.deploybak" 2>/dev/null || true
   trap 'mv -f "${BUNDLE_FILE}.deploybak" "$BUNDLE_FILE" 2>/dev/null || true' EXIT
   # Update app name if customized
-  if [ "$APP_NAME" != "databricks-quest" ]; then
+  if [ "$APP_NAME" != "databricks-quest-lite" ]; then
     python3 -c "
 with open('$BUNDLE_FILE', 'r') as f:
     content = f.read()
-content = content.replace('databricks-quest', '$APP_NAME')
+content = content.replace('databricks-quest-lite', '$APP_NAME')
 with open('$BUNDLE_FILE', 'w') as f:
     f.write(content)
 print('OK')
@@ -1405,8 +1405,8 @@ elif [ "$DEPLOY_MODE" = "quick" ]; then
   info "Takes 2-5 minutes on first run..."
   echo ""
 
-  NB_WORKSPACE_PATH="/Workspace/Users/${USER_EMAIL}/databricks-quest/notebooks/scoring_pipeline"
-  SYNC_NB_PATH="/Workspace/Users/${USER_EMAIL}/databricks-quest/notebooks/lakebase_sync"
+  NB_WORKSPACE_PATH="/Workspace/Users/${USER_EMAIL}/databricks-quest-lite/notebooks/scoring_pipeline"
+  SYNC_NB_PATH="/Workspace/Users/${USER_EMAIL}/databricks-quest-lite/notebooks/lakebase_sync"
   # Two tasks: score (writes Delta), then the robust on-cluster sync into
   # Lakebase (same notebook the full-deploy job uses). The sync no-ops when
   # lakebase_host is empty (warehouse-only). No fragile local psql sync.

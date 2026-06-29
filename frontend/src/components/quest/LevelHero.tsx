@@ -14,9 +14,9 @@ type LevelHeroProps = {
 }
 
 export function LevelHero({
-  level = "Bronze Level",
+  level = "Starter Level",
   points = 0,
-  nextLevel = "Silver",
+  nextLevel = "Bronze",
   pointsToNext = 0,
   progressPct = 0,
   weeklyDelta = 0,

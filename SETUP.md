@@ -466,10 +466,13 @@ If you used the scripted deploy (full mode) or created a scheduled job in the ma
 
 ### What users see
 
-- **Dashboard** -- current level, total points, streak, badges, and the next missions to complete
+- **Dashboard** -- current tier, total points, streak, badges, and the next missions to complete
 - **Missions** -- 30+ missions across Data Engineering, Analytics, AI/ML, Streaming, Consumption, and Engagement categories
-- **Leaderboard** -- top 10 users ranked by points. Resets weekly (every Saturday). The top 3 each week win swag.
-- **Admin** -- pipeline health, user stats, mission completion charts, level distribution
+- **Badges** -- achievements unlocked
+- **Admin** -- pipeline health, user stats, mission completion charts, tier distribution
+
+This Lite edition has no leaderboard and no prizes. Each person sees only their own
+progress and tier (Starter -> Bronze 5,000 -> Silver 7,500 -> Gold 10,000).
 
 ### Estimated cost
 
@@ -549,7 +552,7 @@ Some workspaces require an explicit storage location when creating catalogs. Cre
 3. Name it whatever you want (e.g. `quest_data`)
 4. Re-run: `./deploy.sh --skip-build --catalog quest_data`
 
-### No users on the leaderboard
+### No users showing progress
 
 System tables can take a few hours to populate after workspace creation. The scoring pipeline only finds users who have actual compute usage recorded in `system.billing.usage`. If your workspace is brand new, wait a few hours and re-run the pipeline.
 

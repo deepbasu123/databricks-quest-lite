@@ -1559,11 +1559,10 @@ USING (
     SPLIT(p.user_id, '@')[0] AS display_name,
     CAST(p.total_points AS INT) AS total_points,
     CASE
-      WHEN p.total_points >= 5000 THEN 'Elite'
-      WHEN p.total_points >= 2000 THEN 'Platinum'
-      WHEN p.total_points >= 800 THEN 'Gold'
-      WHEN p.total_points >= 300 THEN 'Silver'
-      ELSE 'Bronze'
+      WHEN p.total_points >= 10000 THEN 'Gold'
+      WHEN p.total_points >= 7500 THEN 'Silver'
+      WHEN p.total_points >= 5000 THEN 'Bronze'
+      ELSE 'Starter'
     END AS level,
     COALESCE(s.current_streak, 0) AS current_streak,
     COALESCE(s.max_streak, 0) AS max_streak,
@@ -1633,11 +1632,10 @@ USING (
     t.weekly_points,
     t.monthly_points,
     CASE
-      WHEN t.total_points >= 5000 THEN 'Elite'
-      WHEN t.total_points >= 2000 THEN 'Platinum'
-      WHEN t.total_points >= 800 THEN 'Gold'
-      WHEN t.total_points >= 300 THEN 'Silver'
-      ELSE 'Bronze'
+      WHEN t.total_points >= 10000 THEN 'Gold'
+      WHEN t.total_points >= 7500 THEN 'Silver'
+      WHEN t.total_points >= 5000 THEN 'Bronze'
+      ELSE 'Starter'
     END AS level,
     CAST(ROW_NUMBER() OVER (ORDER BY t.total_points DESC) AS INT) AS all_time_rank,
     CAST(ROW_NUMBER() OVER (ORDER BY t.weekly_points DESC) AS INT) AS weekly_rank,

@@ -10,13 +10,11 @@ import {
   Flame,
   GitBranch,
   Lock,
-  Medal,
   Play,
   RefreshCw,
   Shield,
   Star,
   Target,
-  Trophy,
 } from 'lucide-react'
 import { LevelHero } from './quest/LevelHero'
 import { MomentumCard } from './quest/MomentumCard'
@@ -27,7 +25,7 @@ import { useApi } from '../lib/api'
 import { decorateBadges } from '../lib/badges'
 import { levelInfo } from '../lib/levels'
 import { difficultyForPoints } from '../lib/mission-meta'
-import type { Mission, Notification, UserProfile, LeaderboardEntry } from '../types'
+import type { Mission, Notification, UserProfile } from '../types'
 
 type DashboardV2Props = {
   profile: UserProfile | null
@@ -40,13 +38,11 @@ type PathItem = { label: string; done: boolean }
 
 export default function DashboardV2({ profile, notifications, onRefresh, onNavigate }: DashboardV2Props) {
   const missionsApi = useApi<{ missions: Mission[] }>('/api/missions')
-  const leaderboardApi = useApi<{ leaderboard: LeaderboardEntry[] }>('/api/leaderboard?period=all')
 
   const missions = missionsApi.data?.missions ?? []
-  const leaderboard = leaderboardApi.data?.leaderboard ?? []
 
   const totalPoints = profile?.total_points ?? 0
-  const level = profile?.level ?? 'Bronze'
+  const level = profile?.level ?? 'Starter'
   const missionsCompleted = profile?.missions_completed ?? missions.filter((m) => m.status === 'completed').length
   const badgeCount = profile?.badge_count ?? profile?.badges?.length ?? 0
   const streak = profile?.current_streak ?? 0
@@ -59,15 +55,7 @@ export default function DashboardV2({ profile, notifications, onRefresh, onNavig
     : info.pointsToNext
   const progressPct = profile?.level_progress?.progress_pct ?? info.progressPct
 
-  const you = useMemo(
-    () =>
-      leaderboard.find(
-        (e) => !!profile && (e.user_id === profile.user_id || e.display_name === profile.display_name),
-      ),
-    [leaderboard, profile],
-  )
-  const weeklyDelta = you?.weekly_points ?? 0
-  const teamRank = you?.all_time_rank
+  const weeklyDelta = profile?.weekly_points ?? 0
 
   const nextMissions = useMemo(() => missions.filter((m) => m.status !== 'completed'), [missions])
   const recommended = nextMissions[0]
@@ -90,16 +78,6 @@ export default function DashboardV2({ profile, notifications, onRefresh, onNavig
 
   const badgePreview = useMemo(() => decorateBadges(profile).slice(0, 4), [profile])
 
-  const aboveYou = teamRank ? leaderboard.find((e) => e.all_time_rank === teamRank - 1) : undefined
-  const miniDelta =
-    !you || !teamRank
-      ? null
-      : teamRank === 1
-        ? "You're leading the board"
-        : aboveYou
-          ? `↑ ${(aboveYou.total_points - you.total_points).toLocaleString()} pts to reach #${teamRank - 1}`
-          : null
-
   return (
     <div className="mx-auto max-w-[1720px] space-y-3">
       <LevelHero
@@ -111,14 +89,12 @@ export default function DashboardV2({ profile, notifications, onRefresh, onNavig
         weeklyDelta={weeklyDelta}
         missionsCompleted={missionsCompleted}
         badgesUnlocked={badgeCount}
-        rankLabel={teamRank ? `Rank #${teamRank} all-time` : undefined}
       />
 
-      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 md:grid-cols-3">
         <Reveal index={0}><MomentumCard icon={ArrowUpRight} label="Weekly Momentum" value={`+${weeklyDelta.toLocaleString()} pts`} detail={weeklyDelta > 0 ? 'earned so far this week' : 'No points yet this week'} accent="#FF5F1F" /></Reveal>
         <Reveal index={1}><MomentumCard icon={Database} label="Platform Breadth" value={`${breadth} / 6`} detail="product areas explored" accent="#00C2D7" /></Reveal>
         <Reveal index={2}><MomentumCard icon={Flame} label="Streak" value={`${streak} ${streak === 1 ? 'day' : 'days'}`} detail="consecutive active days" accent="#FF8A3D" /></Reveal>
-        <Reveal index={3}><MomentumCard icon={Trophy} label="Team Rank" value={teamRank ? `#${teamRank}` : '—'} detail={teamRank ? 'all-time standing' : 'unranked so far'} accent="#8B5CF6" /></Reveal>
       </div>
 
       <div className="grid gap-3 xl:grid-cols-[360px_minmax(0,1fr)_400px]">
@@ -194,31 +170,6 @@ export default function DashboardV2({ profile, notifications, onRefresh, onNavig
               </div>
             ) : (
               <p className="py-4 text-center text-xs text-slate-500">No recent activity yet — complete a platform action to get started.</p>
-            )}
-          </QuestCard>
-
-          <QuestCard title="Mini Leaderboard" action={<span className="text-xs text-slate-500">All time</span>}>
-            {leaderboard.length > 0 ? (
-              <>
-                <div className="space-y-1.5">
-                  {leaderboard.slice(0, 4).map((entry, index) => {
-                    const isYou = !!profile && (entry.user_id === profile.user_id || entry.display_name === profile.display_name)
-                    return (
-                      <div key={entry.user_id || entry.display_name} className={`flex items-center gap-3 rounded-xl border px-3 py-2 ${isYou ? 'border-[#FF5F1F]/45 bg-[#FF5F1F]/8' : 'border-transparent hover:bg-white/[0.035]'}`}>
-                        <span className="w-5 text-xs font-semibold text-slate-400">{entry.all_time_rank || index + 1}</span>
-                        <Medal className={`h-4 w-4 ${(entry.all_time_rank || index + 1) === 1 ? 'text-[#F5B72E]' : 'text-slate-500'}`} />
-                        <span className={`min-w-0 flex-1 truncate text-sm ${isYou ? 'font-semibold text-[#FF8A3D]' : 'text-slate-200'}`}>{entry.display_name}{isYou ? ' (You)' : ''}</span>
-                        <span className="text-sm text-slate-300">{entry.total_points.toLocaleString()} pts</span>
-                      </div>
-                    )
-                  })}
-                </div>
-                {miniDelta && <p className="mt-3 text-xs text-slate-500">{miniDelta}</p>}
-              </>
-            ) : (
-              <p className="py-4 text-center text-xs text-slate-500">
-                {leaderboardApi.loading ? 'Loading rankings…' : 'Rankings appear after the first scoring run.'}
-              </p>
             )}
           </QuestCard>
         </div>
