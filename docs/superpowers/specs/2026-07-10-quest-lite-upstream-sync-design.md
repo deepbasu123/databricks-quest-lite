@@ -51,32 +51,25 @@ divergence, not portable fixes**. These were verified by reading the diffs:
 
 ## Change set — four commits on branch `sync/upstream-2026-07`
 
-### Commit 1 — Scoring engine fixes (`notebooks/scoring_pipeline.py`)
-Port two neutral point-correctness passes upstream has and Lite lacks:
-- **Retired-mission sweep**: removes point rows for mission IDs no longer awarded,
-  so retired missions stop contributing to totals.
+### Commit 1 — Scoring engine fix (`notebooks/scoring_pipeline.py`)
+Port ONE neutral point-correctness pass upstream has and Lite lacks:
 - **Tiering sweep**: removes `data_explorer` rows superseded by `power_analyst`
   for the same user/week (avoids double-counting the SQL-query tiers).
 
-Port the *logic*, mapped onto Lite's existing mission set. Do NOT wholesale-replace
-the file (that would drag in upstream's mission list, point values, and any
-5-tier-aligned content).
+Port the *logic* only. Do NOT wholesale-replace the file (that would drag in
+upstream's mission list, point values, and 5-tier-aligned content).
 
-Verified: Lite has 50 missions in `app/main.py` vs upstream's 43. The 7 extra
-(`consumption_king`, `dbu_1k`, `dbu_10k`, `dbu_100`, `dbu_100k`, `dlt_operator`,
-`job_runner`) are **shown in the UI but scored nowhere in Lite's notebook** (0
-scoring references each) — they are unearnable dead missions. Upstream removed
-them for exactly this reason (automated compute, not personal actions).
+Verified via AST: Lite has **44 earnable missions** in `app/main.py` (an earlier
+draft's "50" wrongly summed the separate 6-entry `BADGE_DEFINITIONS`). The 6
+missions Lite has beyond upstream's 38 (`dbu_100`, `dbu_1k`, `dbu_10k`,
+`dbu_100k`, `job_runner`, `dlt_operator`) are **actively scored** in Lite's
+notebook (MERGE loops ~lines 1227-1294) — they are earnable, NOT dead.
+`consumption_king` is a **badge**, not a mission.
 
-**Decision (user-approved):** finish that removal — delete the 7 from Lite's
-`MISSION_DEFINITIONS` so the UI shows only the 43 earnable missions, AND port
-upstream's retired-mission sweep to purge any stale completion/points rows those
-missions may have written. Since Lite lands at exactly the 43 upstream IDs, the
-retired-sweep can safely use upstream's `RETIRED_MISSIONS` list verbatim, and all
-43 `doc_url`s map 1:1 with no manual-URL gap.
-
-Both `data_explorer` and `power_analyst` exist in Lite, so the tiering sweep
-applies directly.
+**Decision (user-approved): keep all 44 missions.** So Commit 1 does NOT remove
+any mission and does NOT add a retired-mission sweep (nothing to retire). It adds
+ONLY the tiering sweep. Both `data_explorer` (scored at notebook line 439) and
+`power_analyst` (line 1060) exist in Lite, so the sweep applies directly.
 
 ### Commit 2 — Governance files (new files; no conflict)
 Add, adapted to the `deepbasu123` fork:
@@ -88,12 +81,12 @@ Add, adapted to the `deepbasu123` fork:
 ### Commit 3 — Neutral UI fix: per-mission doc links
 Files: `app/main.py`, `frontend/src/types.ts`,
 `frontend/src/components/quest/MissionDrawer.tsx`.
-- After the 7 dead missions are removed (Commit 1), Lite's `MISSION_DEFINITIONS`
-  holds exactly the 43 upstream IDs. Add the verified `doc_url` values from
-  upstream, **matched by mission `id`** — a clean 1:1 map, no manual-URL gap.
-  `doc_url` lives only in `main.py` (0 references in `scoring_pipeline.py`); Lite's
-  `/api/missions` already returns `m.copy()`, so the field flows to the API with no
-  endpoint change.
+- Lite keeps all 44 missions. 38 of the IDs exist in upstream → take upstream's
+  verified `doc_url` verbatim. The 6 Lite-only DBU/automation missions get a
+  hand-picked verified official docs URL each (billing/system-tables for the DBU
+  tiers, jobs/ and ldp/ for job_runner/dlt_operator). `doc_url` lives only in
+  `main.py` (0 references in `scoring_pipeline.py`); Lite's `/api/missions` already
+  returns `m.copy()`, so the field flows to the API with no endpoint change.
 - Add `doc_url?: string` to the `Mission` interface in `types.ts` (this single
   line only — do NOT re-add `weekly_points`/`monthly_points` or the leaderboard
   `Page` values from upstream's `types.ts` diff).
