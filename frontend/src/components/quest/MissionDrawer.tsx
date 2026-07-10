@@ -67,7 +67,7 @@ export function MissionDrawer({ mission, onClose }: MissionDrawerProps) {
 
         <div className="space-y-5 p-6">
           <div className="grid grid-cols-2 gap-3">
-            <Stat label="Points" value={`+${mission.points} pts`} accent="#FF8A3D" />
+            <Stat label="Reward" value={`+${mission.points} pts`} accent="#FF8A3D" />
             <Stat label="Difficulty" value={difficulty} />
             <Stat label="Type" value={repeatable ? 'Repeatable' : 'One-time'} icon={repeatable ? Repeat : undefined} />
             <Stat label="Status" value={done ? 'Completed' : 'Available'} accent={done ? '#22C55E' : undefined} icon={done ? CheckCircle2 : undefined} />
@@ -96,7 +96,7 @@ export function MissionDrawer({ mission, onClose }: MissionDrawerProps) {
           )}
 
           <a
-            href="https://docs.databricks.com"
+            href={mission.doc_url || 'https://docs.databricks.com'}
             target="_blank"
             rel="noreferrer"
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#FF7A1A] to-[#E93D1E] px-5 py-3.5 text-sm font-semibold text-white shadow-xl shadow-[#FF5F1F]/20 transition hover:brightness-110"

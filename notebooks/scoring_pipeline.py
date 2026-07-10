@@ -1484,6 +1484,52 @@ print("Service-principal sweep complete — profile/leaderboard/badges build fro
 # COMMAND ----------
 
 # MAGIC %md
+# MAGIC ## Enforce Data Explorer / Power Analyst tiering
+# MAGIC data_explorer (50-199 queries) and power_analyst (200+) are scored by
+# MAGIC separate MERGEs. A user near 200 can trip both for the same week. Power
+# MAGIC Analyst supersedes Data Explorer: delete any data_explorer completion that
+# MAGIC shares a user+period with a power_analyst completion.
+
+# COMMAND ----------
+
+_de_dupe = spark.sql(f"""
+  SELECT COUNT(*) AS c FROM {tbl('mission_completions')} de
+  WHERE de.mission_id = 'data_explorer'
+    AND EXISTS (
+      SELECT 1 FROM {tbl('mission_completions')} pa
+      WHERE pa.mission_id = 'power_analyst'
+        AND pa.user_id = de.user_id AND pa.period_start = de.period_start
+    )
+""").first()["c"]
+if _de_dupe:
+    spark.sql(f"""
+      DELETE FROM {tbl('mission_completions')}
+      WHERE mission_id = 'data_explorer'
+        AND EXISTS (
+          SELECT 1 FROM {tbl('mission_completions')} pa
+          WHERE pa.mission_id = 'power_analyst'
+            AND pa.user_id = {tbl('mission_completions')}.user_id
+            AND pa.period_start = {tbl('mission_completions')}.period_start
+        )
+    """)
+    spark.sql(f"""
+      DELETE FROM {tbl('user_points_fact')}
+      WHERE mission_id = 'data_explorer'
+        AND event_type = 'mission_completion'
+        AND EXISTS (
+          SELECT 1 FROM {tbl('mission_completions')} pa
+          WHERE pa.mission_id = 'power_analyst'
+            AND pa.user_id = {tbl('user_points_fact')}.user_id
+            AND pa.period_start = DATE_TRUNC('WEEK', {tbl('user_points_fact')}.event_timestamp)
+        )
+    """)
+    print(f"Tiering sweep: removed {_de_dupe} data_explorer rows superseded by power_analyst.")
+else:
+    print("Tiering sweep: no data_explorer/power_analyst overlaps.")
+
+# COMMAND ----------
+
+# MAGIC %md
 # MAGIC ## Step 5: Compute Product Breadth
 
 # COMMAND ----------
