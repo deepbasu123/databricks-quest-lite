@@ -385,7 +385,10 @@ check("no /api/leaderboard route", '@app.get("/api/leaderboard"' not in main)
 check("no competitive components", not any((comp / f).exists() for f in ["Leaderboard.tsx","Rewards.tsx","EventPlay.tsx","HostConsole.tsx","EventLeaderboard.tsx","Federation.tsx"]))
 check("brand says Quest Lite", "Quest Lite" in brand)
 check("Page type is dashboard|missions|admin only", "export type Page = 'dashboard' | 'missions' | 'admin'" in types)
-check("no weekly/monthly_points on UserProfile", "weekly_points" not in types and "monthly_points" not in types)
+# NOTE: Lite's types.ts already contained weekly_points/monthly_points BEFORE this sync —
+# they are NOT an upstream re-introduction, so we do NOT assert their absence (that would
+# false-fail). The sync's only types.ts change is adding Mission.doc_url; confirm it's there.
+check("Mission.doc_url present", "doc_url" in types)
 EOF
 ```
 Expected: seven `OK` lines. Any `FAIL` → fix and re-run from Step 1.
