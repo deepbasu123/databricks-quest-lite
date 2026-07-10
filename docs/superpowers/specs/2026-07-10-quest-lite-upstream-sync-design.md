@@ -4,6 +4,9 @@
 **Repo:** `deepbasu123/databricks-quest-lite` (local: `~/databricks-quest-lite`)
 **Upstream:** `databricks-solutions/databricks-quest` (added as `upstream` remote)
 
+
+> **CORRECTION (2026-07-10, post-review):** Earlier drafts said Lite had 50 missions with 7 unearnable ones to remove. Verified false: Lite has **44 earnable missions** (the 50 wrongly summed the 6-entry BADGE list); the 6 DBU/automation missions are actively scored; `consumption_king` is a badge. **User decision: keep all 44 missions.** Commit 1 therefore ports ONLY the tiering sweep (no mission removal, no retired-mission sweep). Commit 3 gives all 44 missions a doc_url (38 from upstream + 6 hand-picked).
+
 ## Goal
 
 Bring Quest Lite up to date with the neutral, non-competitive improvements that

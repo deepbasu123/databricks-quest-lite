@@ -22,83 +22,49 @@
 
 ---
 
-### Task 1: Remove dead missions + port scoring sweeps
+### Task 1: Port the tiering sweep (keep all 44 missions)
+
+**CORRECTION (supersedes earlier drafts):** Verified via AST that Lite has **44
+earnable missions** (not 50 — that number wrongly summed the separate 6-entry
+`BADGE_DEFINITIONS`). The 6 DBU/automation missions (`dbu_100`, `dbu_1k`,
+`dbu_10k`, `dbu_100k`, `job_runner`, `dlt_operator`) are **actively scored** in
+the notebook (MERGE loops ~lines 1227-1294) and are earnable — NOT dead.
+`consumption_king` is a **badge**, not a mission. **User decision: keep all 44
+missions.** Therefore this task does NOT remove any mission and does NOT add the
+retired-mission sweep (nothing to retire). It ports ONLY the tiering sweep
+(`data_explorer`/`power_analyst` dedupe), which is a genuine correctness fix for
+missions Lite scores at notebook lines 439 and 1060.
 
 **Files:**
-- Modify: `app/main.py` (`MISSION_DEFINITIONS`, starts line 138) — remove 7 unearnable missions
-- Modify: `notebooks/scoring_pipeline.py` — insert two sweep blocks after the service-principal sweep (after line 1482, before `## Step 5: Compute Product Breadth` at line 1487)
-- Test: `tests/test_scoring_idempotency.py` (existing), plus a new assertion in `tests/test_core_loop.py`
+- Modify: `notebooks/scoring_pipeline.py` — insert ONE sweep block after the service-principal sweep (`print("Service-principal sweep complete …")` ~line 1482), before `## Step 5: Compute Product Breadth` (~line 1487).
+- Test: new assertion in `tests/test_core_loop.py` (mission-count guard), plus existing `tests/test_scoring_idempotency.py`.
 
 **Interfaces:**
-- Consumes: Lite's `tbl(name)` helper (defined `notebooks/scoring_pipeline.py:26`), tables `mission_completions` and `user_points_fact`.
-- Produces: `MISSION_DEFINITIONS` with exactly 43 entries (the upstream ID set); `RETIRED_MISSIONS` tuple in the notebook.
+- Consumes: Lite's `tbl(name)` helper (defined `notebooks/scoring_pipeline.py:26`), tables `mission_completions` and `user_points_fact`; columns `period_start` (DATE) and `event_timestamp` (TIMESTAMP) — both verified present.
+- Produces: no signature change. `MISSION_DEFINITIONS` stays at 44 entries.
 
-- [ ] **Step 1: Write the failing test** — assert the 7 dead missions are gone from the API mission list.
+- [ ] **Step 1: Write a guard test** — assert the 44 missions are intact and the 6 DBU ones are still present.
 
 Add to `tests/test_core_loop.py`:
 
 ```python
-def test_dead_missions_removed_from_definitions():
-    """The 7 unearnable DBU/consumption missions must not appear in the app's mission list."""
+def test_mission_set_intact():
+    """Lite keeps all 44 earnable missions, including the 6 DBU/automation ones."""
     from app.main import MISSION_DEFINITIONS
     ids = {m["id"] for m in MISSION_DEFINITIONS}
-    dead = {"job_runner", "dlt_operator", "dbu_1k", "dbu_10k", "dbu_100", "dbu_100k", "consumption_king"}
-    assert not (ids & dead), f"dead missions still present: {ids & dead}"
-    assert len(MISSION_DEFINITIONS) == 43, f"expected 43 earnable missions, got {len(MISSION_DEFINITIONS)}"
+    kept = {"job_runner", "dlt_operator", "dbu_1k", "dbu_10k", "dbu_100", "dbu_100k"}
+    assert kept <= ids, f"DBU/automation missions must remain: missing {kept - ids}"
+    assert len(MISSION_DEFINITIONS) == 44, f"expected 44 missions, got {len(MISSION_DEFINITIONS)}"
 ```
 
-- [ ] **Step 2: Run test to verify it fails**
+- [ ] **Step 2: Run test to verify it passes now (guard, not a red test)**
 
-Run: `cd ~/databricks-quest-lite && python -m pytest tests/test_core_loop.py::test_dead_missions_removed_from_definitions -v`
-Expected: FAIL — currently 50 missions and dead IDs present.
+Run: `cd ~/databricks-quest-lite && python3 -m pytest tests/test_core_loop.py::test_mission_set_intact -v`
+Expected: PASS immediately (this is a regression guard — it protects the mission set from accidental change by later tasks). Note: use `python3` (this machine has no `python` on PATH).
 
-- [ ] **Step 3: Remove the 7 dead mission entries from `app/main.py`**
+- [ ] **Step 3: Add the tiering sweep to the notebook**
 
-Delete the `MISSION_DEFINITIONS` dict entries whose `id` is one of: `job_runner`, `dlt_operator`, `dbu_1k`, `dbu_10k`, `dbu_100`, `dbu_100k`, `consumption_king`. Use grep to locate exact lines:
-
-```bash
-grep -nE '"id": "(job_runner|dlt_operator|dbu_1k|dbu_10k|dbu_100|dbu_100k|consumption_king)"' app/main.py
-```
-
-Remove each matching line (each mission is a single-line dict entry). Leave all other missions untouched.
-
-- [ ] **Step 4: Run test to verify it passes**
-
-Run: `cd ~/databricks-quest-lite && python -m pytest tests/test_core_loop.py::test_dead_missions_removed_from_definitions -v`
-Expected: PASS.
-
-- [ ] **Step 5: Add the retired-mission sweep to the notebook**
-
-Insert after line 1482 (`print("Service-principal sweep complete …")`), before the `## Step 5` markdown cell. Use Lite's `tbl()` helper (already in scope):
-
-```python
-# COMMAND ----------
-
-# MAGIC %md
-# MAGIC ## Retire removed missions from the fact tables
-# MAGIC The DBU Club (dbu_100/1k/10k/100k), consumption_king, job_runner, and
-# MAGIC dlt_operator missions were removed — Jobs/DLT compute is automated by
-# MAGIC definition and DBU-threshold missions rewarded consumption, not personal
-# MAGIC actions. MERGE never deletes, so completions written by earlier runs would
-# MAGIC keep contributing points. Sweep them BEFORE the profile is built.
-
-# COMMAND ----------
-
-RETIRED_MISSIONS = ("job_runner", "dlt_operator", "consumption_king", "dbu_100", "dbu_1k", "dbu_10k", "dbu_100k")
-_retired_in = ", ".join(f"'{m}'" for m in RETIRED_MISSIONS)
-for _t in ["mission_completions", "user_points_fact"]:
-    _n = spark.sql(
-        f"SELECT COUNT(*) AS c FROM {tbl(_t)} WHERE mission_id IN ({_retired_in})"
-    ).first()["c"]
-    if _n:
-        spark.sql(f"DELETE FROM {tbl(_t)} WHERE mission_id IN ({_retired_in})")
-        print(f"  {_t}: removed {_n} rows for retired missions ({', '.join(RETIRED_MISSIONS)})")
-print("Retired-mission sweep complete.")
-```
-
-- [ ] **Step 6: Add the tiering sweep to the notebook**
-
-Insert immediately after the retired-mission sweep cell:
+Insert after the service-principal sweep (`print("Service-principal sweep complete …")` ~line 1482), before the `## Step 5: Compute Product Breadth` markdown cell. Use Lite's `tbl()` helper (already in scope):
 
 ```python
 # COMMAND ----------
@@ -148,29 +114,39 @@ else:
     print("Tiering sweep: no data_explorer/power_analyst overlaps.")
 ```
 
-- [ ] **Step 7: Verify notebook parses (Python syntax check)**
+- [ ] **Step 4: Verify notebook parses (Python syntax check)**
 
-Run: `cd ~/databricks-quest-lite && python -c "import ast; ast.parse(open('notebooks/scoring_pipeline.py').read()); print('OK')"`
+Run: `cd ~/databricks-quest-lite && python3 -c "import ast; ast.parse(open('notebooks/scoring_pipeline.py').read()); print('OK')"`
 Expected: `OK`.
 
-- [ ] **Step 8: Run the existing scoring/idempotency tests**
+- [ ] **Step 5: Run the existing scoring/idempotency tests**
 
-Run: `cd ~/databricks-quest-lite && python -m pytest tests/test_scoring_idempotency.py tests/test_core_loop.py -v`
+Run: `cd ~/databricks-quest-lite && python3 -m pytest tests/test_scoring_idempotency.py tests/test_core_loop.py -v`
 Expected: PASS.
 
-- [ ] **Step 9: Commit**
+- [ ] **Step 6: Commit** (use a message file; do NOT use `-n`/`--no-verify`)
 
 ```bash
 cd ~/databricks-quest-lite
-git add app/main.py notebooks/scoring_pipeline.py tests/test_core_loop.py
-git commit -m "scoring: remove unearnable DBU/consumption missions + port retired-mission and tiering sweeps
+git add notebooks/scoring_pipeline.py tests/test_core_loop.py
+git commit -F - <<'MSG'
+scoring: port Data Explorer / Power Analyst tiering sweep
 
-Co-authored-by: Isaac"
+Keeps all 44 Lite missions. Adds only the tiering sweep (dedupe
+data_explorer rows superseded by power_analyst for the same user+week).
+No retired-mission sweep — Lite intentionally keeps its DBU/automation
+missions, so there is nothing to retire.
+
+Co-authored-by: Isaac
+MSG
 ```
+
+**Note:** Task 2 (governance files) is already complete — committed `293902e` in a
+background run. Skip it during execution.
 
 ---
 
-### Task 2: Add governance files (adapted to the fork)
+### Task 2: Add governance files (adapted to the fork) — ✅ DONE (commit 293902e)
 
 **Files:**
 - Create: `LICENSE.md`, `NOTICE.md`, `SECURITY.md`, `CODEOWNERS.txt`
@@ -220,14 +196,19 @@ Co-authored-by: Isaac"
 ### Task 3: Port per-mission doc links (doc_url)
 
 **Files:**
-- Modify: `frontend/src/types.ts` (`Mission` interface, line 29-40; add after `completed_at?` at line 39)
-- Modify: `app/main.py` (`MISSION_DEFINITIONS`) — add `doc_url` to each of the 43 remaining missions
+- Modify: `frontend/src/types.ts` (`Mission` interface; add after `completed_at?: string` at line 39)
+- Modify: `app/main.py` (`MISSION_DEFINITIONS`) — add `doc_url` to all **44** missions
 - Modify: `frontend/src/components/quest/MissionDrawer.tsx` (line 70 label, line 99 href)
 - Test: `tests/test_player_reads.py` (existing) + new assertion in `tests/test_core_loop.py`
 
 **Interfaces:**
-- Consumes: `MISSION_DEFINITIONS` (43 entries, from Task 1); upstream `doc_url` values (via `git show upstream/main:app/main.py`).
+- Consumes: `MISSION_DEFINITIONS` (44 entries — unchanged by Task 1); upstream `doc_url` values (via `git show upstream/main:app/main.py`).
 - Produces: every mission dict carries a `doc_url: str`; `Mission.doc_url?: string` in TS; MissionDrawer links to `mission.doc_url || 'https://docs.databricks.com'`.
+
+**Coverage note:** 38 of Lite's 44 mission IDs exist in upstream and get upstream's verified `doc_url` verbatim. The 6 DBU/automation missions Lite keeps (`dbu_100`, `dbu_1k`, `dbu_10k`, `dbu_100k`, `job_runner`, `dlt_operator`) are not in upstream, so hand-pick a verified official Databricks docs URL for each (suggested, verify each resolves before use):
+- `dbu_100` / `dbu_1k` / `dbu_10k` / `dbu_100k` → `f"{_DOCS}/admin/system-tables/billing"` (DBU/usage tracking)
+- `job_runner` → `f"{_DOCS}/jobs/"`
+- `dlt_operator` → `f"{_DOCS}/ldp/"`
 
 - [ ] **Step 1: Write the failing test** — every mission has a doc_url.
 
@@ -238,33 +219,34 @@ def test_every_mission_has_doc_url():
     from app.main import MISSION_DEFINITIONS
     missing = [m["id"] for m in MISSION_DEFINITIONS if not m.get("doc_url")]
     assert not missing, f"missions missing doc_url: {missing}"
+    assert len(MISSION_DEFINITIONS) == 44, f"expected 44 missions, got {len(MISSION_DEFINITIONS)}"
 ```
 
 - [ ] **Step 2: Run test to verify it fails**
 
-Run: `cd ~/databricks-quest-lite && python -m pytest tests/test_core_loop.py::test_every_mission_has_doc_url -v`
+Run: `cd ~/databricks-quest-lite && python3 -m pytest tests/test_core_loop.py::test_every_mission_has_doc_url -v`
 Expected: FAIL — no missions have doc_url yet.
 
 - [ ] **Step 3: Build the id→doc_url map from upstream and apply to Lite**
 
-Extract upstream's mapping and apply each to Lite's matching mission by `id`. Reference command to produce the map:
+First confirm `_DOCS` (Lite does NOT currently define it — verified). Add this line at the top of the mission block in `app/main.py`, immediately before `MISSION_DEFINITIONS = [` (value copied verbatim from upstream `git show upstream/main:app/main.py | grep '_DOCS ='`):
+
+```python
+_DOCS = "https://docs.databricks.com/aws/en"
+```
+
+Extract upstream's id→doc_url map:
 
 ```bash
 cd ~/databricks-quest-lite
 git show upstream/main:app/main.py | grep -oE '"id": "[^"]+".*"doc_url": f?"[^"]+"' | sed -E 's/.*"id": "([^"]+)".*"doc_url": f?"([^"]+)".*/\1 => \2/'
 ```
 
-For each Lite mission line in `app/main.py` `MISSION_DEFINITIONS`, append `, "doc_url": f"{_DOCS}/<path>"` using the upstream value for that `id`. Note: upstream defines `_DOCS` — verify Lite has it, and if not, add near the top of the mission block:
-
-```python
-_DOCS = "https://docs.databricks.com/aws/en"
-```
-
-(Confirm the exact `_DOCS` base by checking `git show upstream/main:app/main.py | grep -n '_DOCS ='` and copy it verbatim.)
+For each of the 38 shared missions, append `, "doc_url": f"{_DOCS}/<path>"` using upstream's value for that `id`. For the 6 DBU/automation missions, use the hand-picked URLs from the Coverage note above. Match strictly by `id`; do NOT change any mission's name, points, category, or award_type.
 
 - [ ] **Step 4: Run test to verify it passes**
 
-Run: `cd ~/databricks-quest-lite && python -m pytest tests/test_core_loop.py::test_every_mission_has_doc_url -v`
+Run: `cd ~/databricks-quest-lite && python3 -m pytest tests/test_core_loop.py::test_every_mission_has_doc_url -v`
 Expected: PASS.
 
 - [ ] **Step 5: Add `doc_url` to the `Mission` TS interface**
@@ -290,17 +272,23 @@ Expected: no errors.
 
 - [ ] **Step 8: Run backend tests**
 
-Run: `cd ~/databricks-quest-lite && python -m pytest tests/test_core_loop.py tests/test_player_reads.py -v`
+Run: `cd ~/databricks-quest-lite && python3 -m pytest tests/test_core_loop.py tests/test_player_reads.py -v`
 Expected: PASS.
 
-- [ ] **Step 9: Commit**
+- [ ] **Step 9: Commit** (message file; no `-n`/`--no-verify`)
 
 ```bash
 cd ~/databricks-quest-lite
 git add app/main.py frontend/src/types.ts frontend/src/components/quest/MissionDrawer.tsx tests/test_core_loop.py
-git commit -m "missions: add per-mission doc_url links, wire MissionDrawer to them
+git commit -F - <<'MSG'
+missions: add per-mission doc_url links, wire MissionDrawer to them
 
-Co-authored-by: Isaac"
+All 44 missions get a doc_url (38 from upstream verbatim, 6 hand-picked
+for Lite's DBU/automation missions). MissionDrawer links to it with a
+fallback to the generic docs page.
+
+Co-authored-by: Isaac
+MSG
 ```
 
 ---
@@ -321,7 +309,7 @@ Identify only *factual* corrections (mission counts, product names like Lakeflow
 
 - [ ] **Step 2: Apply the accuracy corrections to Lite's README, preserving Lite framing**
 
-Edit `README.md`: apply each factual correction, but keep all no-leaderboard / no-prizes / 4-tier (Starter/Bronze/Silver/Gold @ 0/5k/7.5k/10k) language. **Update the mission count** anywhere the README states a number — it is now **43** earnable missions (was implicitly higher with the 7 dead ones).
+Edit `README.md`: apply each factual correction, but keep all no-leaderboard / no-prizes / 4-tier (Starter/Bronze/Silver/Gold @ 0/5k/7.5k/10k) language. If the README states a mission count, it is **44** (all missions kept — none were removed). Only change wording that is factually wrong; do not invent numbers.
 
 - [ ] **Step 3: Verify Lite invariants still present in README**
 
@@ -339,9 +327,14 @@ Expected: `OK no-leaderboard`, `OK 4-tier`.
 ```bash
 cd ~/databricks-quest-lite
 git add README.md docs/
-git commit -m "docs: apply upstream accuracy fixes, keep Lite framing (43 missions, no leaderboard/prizes, 4 tiers)
+git commit -F - <<'MSG'
+docs: apply upstream accuracy fixes, keep Lite framing
 
-Co-authored-by: Isaac"
+Preserves no-leaderboard / no-prizes / 4-tier (Starter/Bronze/Silver/Gold
+@ 0/5k/7.5k/10k) framing. 44 missions kept.
+
+Co-authored-by: Isaac
+MSG
 ```
 
 ---
@@ -362,7 +355,7 @@ Expected: PASS (or "no test files" — acceptable if the fork has none; note it)
 
 - [ ] **Step 3: Full backend test suite**
 
-Run: `cd ~/databricks-quest-lite && python -m pytest tests/ -q`
+Run: `cd ~/databricks-quest-lite && python3 -m pytest tests/ -q`
 Expected: all PASS. Investigate any failure before proceeding.
 
 - [ ] **Step 4: Run the scripted invariant guard**
@@ -371,9 +364,10 @@ Run this exact block; every line must print `OK`:
 
 ```bash
 cd ~/databricks-quest-lite
-python - <<'EOF'
+python3 - <<'EOF'
 import re, pathlib
 main = pathlib.Path("app/main.py").read_text()
+mainc = main.replace(" ", "")
 levels = pathlib.Path("frontend/src/lib/levels.ts").read_text()
 brand = pathlib.Path("frontend/src/components/brand/BrandLockup.tsx").read_text()
 types = pathlib.Path("frontend/src/types.ts").read_text()
@@ -381,16 +375,22 @@ comp = pathlib.Path("frontend/src/components")
 
 def check(name, cond): print(("OK   " if cond else "FAIL ") + name)
 
-check("4-tier backend", all(f'("{n}", {v})' in main.replace(" ","") or f'("{n}",{v})' in main.replace(" ","") for n,v in [("Starter",0),("Bronze",5000),("Silver",7500),("Gold",10000)]))
+# Backend LEVEL_THRESHOLDS: compare against the whitespace-stripped source.
+check("4-tier backend", all(f'("{n}",{v})' in mainc for n, v in [("Starter", 0), ("Bronze", 5000), ("Silver", 7500), ("Gold", 10000)]) and '"Elite"' not in main and '"Platinum"' not in main)
 check("4-tier frontend", "'Starter'" in levels and "'Gold'" in levels and "5000" in levels and "10000" in levels and "Elite" not in levels and "Platinum" not in levels)
+# Lite has NO leaderboard ROUTE. (The dormant Event Mode backend has an
+# /api/events/{id}/leaderboard route — that is allowed and pre-existing; we only
+# forbid the top-level personal /api/leaderboard route.)
 check("no /api/leaderboard route", '@app.get("/api/leaderboard"' not in main)
 check("no competitive components", not any((comp / f).exists() for f in ["Leaderboard.tsx","Rewards.tsx","EventPlay.tsx","HostConsole.tsx","EventLeaderboard.tsx","Federation.tsx"]))
 check("brand says Quest Lite", "Quest Lite" in brand)
-check("Page type unchanged", "'leaderboard'" not in types and "'federation'" not in types)
-check("no weekly/monthly_points on profile", "weekly_points" not in types and "monthly_points" not in types)
+check("Page type is dashboard|missions|admin only", "export type Page = 'dashboard' | 'missions' | 'admin'" in types)
+check("no weekly/monthly_points on UserProfile", "weekly_points" not in types and "monthly_points" not in types)
 EOF
 ```
 Expected: seven `OK` lines. Any `FAIL` → fix and re-run from Step 1.
+
+**Note on the competitive-components guard:** these components (`Leaderboard.tsx` etc.) were already absent from Lite before this sync — the guard confirms the sync didn't introduce them. That is the intended invariant.
 
 - [ ] **Step 5: Commit any guard fixes (only if needed)**
 
