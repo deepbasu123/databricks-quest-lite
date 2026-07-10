@@ -283,3 +283,15 @@ def test_validator_variables_prefer_persisted_columns(monkeypatch):
     variables = m._build_validator_variables("evt_1", team_row, "team_red")
     assert variables["team_catalog"] == "explicit_cat"
     assert variables["team_schema"] == "explicit_schema"
+
+
+# ── mission-set regression guard ───────────────────────────────────────────────
+
+
+def test_mission_set_intact():
+    """Lite keeps all 44 earnable missions, including the 6 DBU/automation ones."""
+    from app.main import MISSION_DEFINITIONS
+    ids = {m["id"] for m in MISSION_DEFINITIONS}
+    kept = {"job_runner", "dlt_operator", "dbu_1k", "dbu_10k", "dbu_100", "dbu_100k"}
+    assert kept <= ids, f"DBU/automation missions must remain: missing {kept - ids}"
+    assert len(MISSION_DEFINITIONS) == 44, f"expected 44 missions, got {len(MISSION_DEFINITIONS)}"
