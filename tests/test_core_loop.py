@@ -295,3 +295,10 @@ def test_mission_set_intact():
     kept = {"job_runner", "dlt_operator", "dbu_1k", "dbu_10k", "dbu_100", "dbu_100k"}
     assert kept <= ids, f"DBU/automation missions must remain: missing {kept - ids}"
     assert len(MISSION_DEFINITIONS) == 44, f"expected 44 missions, got {len(MISSION_DEFINITIONS)}"
+
+
+def test_every_mission_has_doc_url():
+    from app.main import MISSION_DEFINITIONS
+    missing = [m["id"] for m in MISSION_DEFINITIONS if not m.get("doc_url")]
+    assert not missing, f"missions missing doc_url: {missing}"
+    assert len(MISSION_DEFINITIONS) == 44, f"expected 44 missions, got {len(MISSION_DEFINITIONS)}"
