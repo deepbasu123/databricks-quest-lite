@@ -59,13 +59,21 @@ Port the *logic*, mapped onto Lite's existing mission set. Do NOT wholesale-repl
 the file (that would drag in upstream's mission list, point values, and any
 5-tier-aligned content).
 
-Verified: Lite has 50 missions vs upstream's 43; **all 43 upstream IDs exist in
-Lite** (Lite adds 7 DBU/consumption missions: `consumption_king`, `dbu_1k`,
-`dbu_10k`, `dbu_100`, `dbu_100k`, `dlt_operator`, `job_runner`). Both
-`data_explorer` and `power_analyst` exist in Lite, so the tiering sweep applies
-directly. The retired-mission sweep must use Lite's own list of currently-awarded
-mission IDs (all 50), not upstream's 43, or it would wrongly retire Lite's 7 extra
-missions.
+Verified: Lite has 50 missions in `app/main.py` vs upstream's 43. The 7 extra
+(`consumption_king`, `dbu_1k`, `dbu_10k`, `dbu_100`, `dbu_100k`, `dlt_operator`,
+`job_runner`) are **shown in the UI but scored nowhere in Lite's notebook** (0
+scoring references each) — they are unearnable dead missions. Upstream removed
+them for exactly this reason (automated compute, not personal actions).
+
+**Decision (user-approved):** finish that removal — delete the 7 from Lite's
+`MISSION_DEFINITIONS` so the UI shows only the 43 earnable missions, AND port
+upstream's retired-mission sweep to purge any stale completion/points rows those
+missions may have written. Since Lite lands at exactly the 43 upstream IDs, the
+retired-sweep can safely use upstream's `RETIRED_MISSIONS` list verbatim, and all
+43 `doc_url`s map 1:1 with no manual-URL gap.
+
+Both `data_explorer` and `power_analyst` exist in Lite, so the tiering sweep
+applies directly.
 
 ### Commit 2 — Governance files (new files; no conflict)
 Add, adapted to the `deepbasu123` fork:
@@ -77,13 +85,12 @@ Add, adapted to the `deepbasu123` fork:
 ### Commit 3 — Neutral UI fix: per-mission doc links
 Files: `app/main.py`, `frontend/src/types.ts`,
 `frontend/src/components/quest/MissionDrawer.tsx`.
-- Add verified `doc_url` values to Lite's `MISSION_DEFINITIONS` in `app/main.py`,
-  **matched by mission `id`** (all 43 upstream `doc_url`s map to Lite IDs). For
-  Lite's 7 extra DBU/consumption missions, either supply a sensible verified doc
-  URL or leave `doc_url` unset — MissionDrawer falls back to the generic docs page,
-  so no missing-link breakage. `doc_url` lives only in `main.py` (0 references in
-  `scoring_pipeline.py`); Lite's `/api/missions` already returns `m.copy()`, so the
-  field flows to the API with no endpoint change.
+- After the 7 dead missions are removed (Commit 1), Lite's `MISSION_DEFINITIONS`
+  holds exactly the 43 upstream IDs. Add the verified `doc_url` values from
+  upstream, **matched by mission `id`** — a clean 1:1 map, no manual-URL gap.
+  `doc_url` lives only in `main.py` (0 references in `scoring_pipeline.py`); Lite's
+  `/api/missions` already returns `m.copy()`, so the field flows to the API with no
+  endpoint change.
 - Add `doc_url?: string` to the `Mission` interface in `types.ts` (this single
   line only — do NOT re-add `weekly_points`/`monthly_points` or the leaderboard
   `Page` values from upstream's `types.ts` diff).
