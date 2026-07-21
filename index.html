@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Databricks Quest Lite — personal platform-adoption progress</title>
+  <meta name="description" content="A lightweight platform-adoption tracker for small teams. Personal points, tiers and missions scored straight from Unity Catalog system tables — no leaderboard, no prizes, no competition." />
+  <link rel="canonical" href="https://deepbasu123.github.io/databricks-quest-lite/" />
+  <link rel="icon" href="images/databricks-logo.svg" />
+  <meta property="og:title" content="Databricks Quest Lite" />
+  <meta property="og:description" content="Personal platform-adoption progress for small teams — points, tiers and missions from system tables. No leaderboard, no prizes." />
+  <meta property="og:type" content="website" />
+  <style>
+    :root{
+      --bg:#060B10; --panel:#0C141B; --panel-2:#101B22; --line:rgba(255,255,255,.08);
+      --text:#E8F0F4; --muted:#8FA6B2; --dim:#5B7280;
+      /* Lite leans calm teal/cyan (vs full Quest's orange) — signals personal, quiet, no-competition */
+      --teal:#12B5B0; --cyan:#22D3C5; --aqua:#7FE3D8; --amber:#F5B72E; --green:#22C55E;
+      --radius:18px; --max:1160px;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+    a{color:inherit;text-decoration:none}
+    img{max-width:100%;display:block}
+    .wrap{max-width:var(--max);margin:0 auto;padding:0 24px}
+    .accent{color:var(--cyan)}
+    /* glow background — teal/cyan wash */
+    body{background:
+      radial-gradient(900px 500px at 12% -5%, rgba(18,181,176,.16), transparent 60%),
+      radial-gradient(800px 500px at 100% 0%, rgba(34,211,197,.10), transparent 55%),
+      var(--bg);}
+
+    /* nav */
+    header.nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:rgba(6,11,16,.72);border-bottom:1px solid var(--line)}
+    .nav-inner{display:flex;align-items:center;justify-content:space-between;height:64px}
+    .brand{display:flex;align-items:center;gap:12px;font-weight:700}
+    .brand img{width:30px;height:30px}
+    .brand .sub{font-size:11px;letter-spacing:.28em;color:var(--cyan);font-weight:800;text-transform:uppercase}
+    .nav-links{display:flex;align-items:center;gap:28px;font-size:14px;color:var(--muted)}
+    .nav-links a:hover{color:var(--text)}
+    .btn{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);transition:all .15s}
+    .btn:hover{border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.04)}
+    .btn-primary{background:linear-gradient(90deg,#12B5B0,#0E8F8B);border:none;color:#fff;box-shadow:0 10px 30px rgba(18,181,176,.28)}
+    .btn-primary:hover{filter:brightness(1.08);background:linear-gradient(90deg,#12B5B0,#0E8F8B)}
+    @media(max-width:760px){.nav-links a:not(.btn){display:none}}
+
+    /* hero */
+    .hero{text-align:center;padding:88px 0 40px}
+    .eyebrow{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--aqua);border:1px solid rgba(127,227,216,.3);background:rgba(127,227,216,.08);padding:6px 14px;border-radius:999px;margin-bottom:22px}
+    .hero h1{font-size:clamp(38px,6vw,68px);line-height:1.05;font-weight:800;letter-spacing:-.02em}
+    .hero h1 .grad{background:linear-gradient(90deg,#22D3C5,#7FE3D8);-webkit-background-clip:text;background-clip:text;color:transparent}
+    .hero p.lead{max-width:720px;margin:22px auto 0;font-size:clamp(17px,2.2vw,21px);color:var(--muted)}
+    .hero .cta{display:flex;gap:14px;justify-content:center;margin-top:34px;flex-wrap:wrap}
+    .hero-note{margin-top:20px;font-size:13.5px;color:var(--dim)}
+    .hero-note b{color:var(--aqua);font-weight:700}
+
+    /* generic section */
+    section{padding:70px 0}
+    .section-head{text-align:center;max-width:740px;margin:0 auto 48px}
+    .section-head h2{font-size:clamp(28px,4vw,40px);font-weight:800;letter-spacing:-.02em}
+    .section-head p{color:var(--muted);margin-top:14px;font-size:17px}
+
+    /* value cards */
+    .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+    @media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:520px){.cards{grid-template-columns:1fr}}
+    .card{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+    .card .ico{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:14px;background:rgba(18,181,176,.14)}
+    .card h3{font-size:17px;margin-bottom:8px}
+    .card p{color:var(--muted);font-size:14.5px}
+
+    /* feature rows */
+    .feature{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;padding:60px 0;border-top:1px solid var(--line)}
+    .feature.rev .txt{order:2}
+    @media(max-width:860px){.feature{grid-template-columns:1fr;gap:28px}.feature.rev .txt{order:0}}
+    .feature .tag{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);margin-bottom:12px}
+    .feature h3{font-size:clamp(24px,3vw,32px);font-weight:800;letter-spacing:-.01em;margin-bottom:14px}
+    .feature p{color:var(--muted);font-size:16px}
+    .feature ul{list-style:none;margin-top:18px;display:flex;flex-direction:column;gap:10px}
+    .feature li{display:flex;gap:10px;color:var(--text);font-size:15px}
+    .feature li::before{content:"◆";color:var(--aqua);font-size:12px;line-height:1.7}
+
+    /* mission category chips */
+    .cats{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+    .chip{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:var(--text);background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:999px;padding:8px 14px}
+    .chip b{color:var(--cyan);font-weight:700}
+
+    /* flow diagram */
+    .flow{display:flex;flex-direction:column;gap:10px}
+    .flow-node{display:flex;align-items:center;gap:14px;background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+    .flow-node .fi{font-size:20px;width:42px;height:42px;display:flex;align-items:center;justify-content:center;background:rgba(18,181,176,.14);border-radius:11px;flex-shrink:0}
+    .flow-node b{display:block;font-size:15px}
+    .flow-node small{color:var(--muted);font-size:12.5px}
+    .flow-node.accent-node{border-color:rgba(18,181,176,.4);background:linear-gradient(180deg,rgba(18,181,176,.13),rgba(255,255,255,.02))}
+    .flow-arrow{text-align:center;color:var(--dim);font-size:15px;line-height:1}
+
+    /* tiers — 4 Lite tiers */
+    .tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+    @media(max-width:620px){.tiers{grid-template-columns:repeat(2,1fr)}}
+    .tier{text-align:center;background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:26px 12px;position:relative;overflow:hidden}
+    .tier .dot{width:38px;height:38px;border-radius:50%;margin:0 auto 14px;box-shadow:0 0 0 6px rgba(255,255,255,.03)}
+    .tier b{display:block;font-size:16px}
+    .tier .pts{font-size:13px;color:var(--text);margin-top:4px;font-weight:600}
+    .tier .sub{font-size:12px;color:var(--dim);margin-top:6px;display:block}
+
+    /* tier ladder note */
+    .ladder-note{max-width:720px;margin:26px auto 0;text-align:center;color:var(--muted);font-size:14.5px}
+
+    /* steps */
+    .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+    @media(max-width:760px){.steps{grid-template-columns:1fr}}
+    .step{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:var(--radius);padding:26px}
+    .step .n{width:34px;height:34px;border-radius:10px;background:rgba(18,181,176,.16);color:var(--cyan);font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+    .step h4{font-size:17px;margin-bottom:8px}
+    .step p{color:var(--muted);font-size:14.5px}
+    .step code{background:rgba(255,255,255,.06);border-radius:5px;padding:1px 6px;font-size:12.5px;color:var(--aqua)}
+
+    /* lite vs full comparison */
+    .compare{max-width:760px;margin:0 auto;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+    .compare-row{display:grid;grid-template-columns:1.4fr 1fr 1fr;align-items:center}
+    .compare-row + .compare-row{border-top:1px solid var(--line)}
+    .compare-row > div{padding:14px 18px;font-size:14.5px}
+    .compare-head{background:rgba(255,255,255,.03);font-weight:700;color:var(--muted);font-size:12.5px;letter-spacing:.06em;text-transform:uppercase}
+    .compare .lite{color:var(--aqua);font-weight:600}
+    .compare .full{color:var(--dim)}
+    .compare-row .feat{color:var(--text)}
+
+    /* code / cta */
+    .code{background:#05090D;border:1px solid var(--line);border-radius:14px;padding:18px 20px;font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:13.5px;color:#CBD5E1;overflow-x:auto;margin-top:20px}
+    .code .c{color:var(--dim)}
+    .cta-box{text-align:center;background:linear-gradient(180deg,rgba(18,181,176,.10),rgba(255,255,255,.02));border:1px solid rgba(18,181,176,.25);border-radius:24px;padding:56px 24px}
+    footer{border-top:1px solid var(--line);padding:36px 0;color:var(--dim);font-size:13.5px;text-align:center}
+    footer a{color:var(--muted)}
+    footer a:hover{color:var(--text)}
+
+    /* staggered page-load reveal */
+    .reveal{opacity:0;transform:translateY(14px);animation:rise .7s cubic-bezier(.2,.7,.2,1) forwards}
+    @keyframes rise{to{opacity:1;transform:none}}
+    @media(prefers-reduced-motion:reduce){.reveal{animation:none;opacity:1;transform:none}}
+  </style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top">
+      <img src="images/databricks-logo.svg" alt="Databricks" />
+      <span>databricks <span class="sub">Quest Lite</span></span>
+    </a>
+    <nav class="nav-links">
+      <a href="#why">Why Lite</a>
+      <a href="#tiers">Tiers</a>
+      <a href="#how">How it works</a>
+      <a class="btn" href="https://github.com/deepbasu123/databricks-quest-lite" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<a id="top"></a>
+<section class="hero wrap">
+  <span class="eyebrow reveal">The lightweight fork · built on Databricks</span>
+  <h1 class="reveal" style="animation-delay:.05s">Personal adoption progress,<br/><span class="grad">without the competition</span></h1>
+  <p class="lead reveal" style="animation-delay:.12s">Quest Lite is a small-team platform-adoption tracker. It scores each person's real work on Databricks — pipelines, jobs, queries, models, courses — straight from Unity Catalog <strong>system tables</strong>, and shows everyone their own points and tier. <strong>No leaderboard. No prizes. No ranking.</strong> Just a quiet way for a team to see itself grow.</p>
+  <div class="cta reveal" style="animation-delay:.18s">
+    <a class="btn btn-primary" href="https://github.com/deepbasu123/databricks-quest-lite" target="_blank" rel="noreferrer">View on GitHub →</a>
+    <a class="btn" href="#start">Deploy it</a>
+  </div>
+  <p class="hero-note reveal" style="animation-delay:.24s"><b>55 missions</b> across 9 tracks · <b>4 tiers</b> from Starter to Gold · scored automatically every few hours</p>
+</section>
+
+<section class="wrap" id="why">
+  <div class="section-head">
+    <h2>Built for small teams</h2>
+    <p>Same scoring engine as Databricks Quest — the ranking and reward surfaces removed, so it stays low-pressure.</p>
+  </div>
+  <div class="cards">
+    <div class="card"><div class="ico">🧭</div><h3>Personal, not competitive</h3><p>Everyone sees only their own progress and tier. There is no leaderboard and no cross-team ranking.</p></div>
+    <div class="card"><div class="ico">⚡</div><h3>Zero manual tracking</h3><p>Platform missions are detected automatically from system tables — nobody logs anything by hand.</p></div>
+    <div class="card"><div class="ico">🎓</div><h3>Learning built in</h3><p>Tick off free Databricks Academy "Get Started" courses to earn points on the honor system.</p></div>
+    <div class="card"><div class="ico">🧱</div><h3>100% Databricks-native</h3><p>System Tables, Delta, Lakebase and Databricks Apps. Deploys into your own workspace.</p></div>
+  </div>
+</section>
+
+<div class="wrap" id="features">
+
+  <div class="feature">
+    <div class="txt">
+      <div class="tag">Personal dashboard</div>
+      <h3>Everyone gets their own journey</h3>
+      <p>A personalised overview shows your tier, total points, weekly momentum, streak, product breadth, badges and the next mission to tackle — and nobody else's numbers.</p>
+      <ul>
+        <li>Live progress toward your next tier</li>
+        <li>Recommended next mission, detected from your activity</li>
+        <li>Your own weekly and monthly points — never a ranking</li>
+      </ul>
+    </div>
+    <div class="flow">
+      <div class="flow-node"><span class="fi">🎯</span><div><b>Your tier &amp; total points</b><small>Starter → Bronze → Silver → Gold</small></div></div>
+      <div class="flow-node"><span class="fi">📈</span><div><b>Weekly momentum &amp; streak</b><small>personal, not compared to anyone</small></div></div>
+      <div class="flow-node"><span class="fi">🏅</span><div><b>Badges &amp; product breadth</b><small>recognition for range across the platform</small></div></div>
+      <div class="flow-node accent-node"><span class="fi">👉</span><div><b>Your next recommended mission</b><small>picked from what you've already done</small></div></div>
+    </div>
+  </div>
+
+  <div class="feature rev">
+    <div class="txt">
+      <div class="tag">Missions</div>
+      <h3>Points for the work you already do</h3>
+      <p>55 missions across nine tracks. Complete the real platform action and the points land on the next scoring run — no manual claim required.</p>
+      <div class="cats">
+        <span class="chip">Getting Started <b>12</b></span>
+        <span class="chip">Analytics <b>14</b></span>
+        <span class="chip">Consumption <b>8</b></span>
+        <span class="chip">Data Engineering <b>7</b></span>
+        <span class="chip">AI / ML <b>5</b></span>
+        <span class="chip">Lakebase <b>4</b></span>
+        <span class="chip">Engagement <b>3</b></span>
+        <span class="chip">Streaming <b>1</b></span>
+        <span class="chip">Governance <b>1</b></span>
+      </div>
+    </div>
+    <div class="flow">
+      <div class="flow-node"><span class="fi">⚙️</span><div><b>Auto-detected missions</b><small>scored from system-table activity</small></div></div>
+      <div class="flow-node"><span class="fi">🔁</span><div><b>One-time &amp; repeatable</b><small>weekly / monthly missions reset</small></div></div>
+      <div class="flow-node accent-node"><span class="fi">✅</span><div><b>Self-attested courses</b><small>tick a free Academy course to claim it (honor system)</small></div></div>
+    </div>
+  </div>
+
+  <div class="feature">
+    <div class="txt">
+      <div class="tag">Get Started training</div>
+      <h3>Learn the platform, earn the points</h3>
+      <p>Eleven Getting-Started missions cover the free self-paced Databricks Academy courses — Data Engineering, Machine Learning, Generative AI, SQL Analytics &amp; BI, Data Warehousing, Platform Administration, Data Governance, Lakebase, Lakehouse Architecture and AI Agents.</p>
+      <ul>
+        <li>Take the free course, then tick the box to confirm — points credited instantly</li>
+        <li><b>+250 points</b> per Get Started course</li>
+        <li><b>+500 bonus</b> for the Databricks Learner award at 2 or more courses</li>
+        <li>Self-reported on the honor system, and durable across every scoring refresh</li>
+      </ul>
+    </div>
+    <div class="flow">
+      <div class="flow-node"><span class="fi">📚</span><div><b>10 free Get Started courses</b><small>+250 points each · self-paced on Databricks Academy</small></div></div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-node"><span class="fi">☑️</span><div><b>Tick "I completed this course"</b><small>points credited to you right away</small></div></div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-node accent-node"><span class="fi">🎖️</span><div><b>Databricks Learner</b><small>+500 bonus at 2+ completed courses</small></div></div>
+    </div>
+  </div>
+
+  <div class="feature rev">
+    <div class="txt">
+      <div class="tag">Built on Databricks</div>
+      <h3>A scoring pipeline you can trust</h3>
+      <p>A scheduled Databricks Job reads system tables, scores every mission, computes tiers and badges, and writes results to Delta — refreshing automatically every few hours.</p>
+      <ul>
+        <li>System Tables → Delta → Lakebase</li>
+        <li>Served as a Databricks App with workspace SSO</li>
+        <li>Runs entirely inside your own workspace</li>
+      </ul>
+    </div>
+    <div class="flow">
+      <div class="flow-node"><span class="fi">🗄️</span><div><b>Unity Catalog system tables</b><small>billing.usage · query.history · lakeflow · access.audit</small></div></div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-node"><span class="fi">⚙️</span><div><b>Scheduled scoring job</b><small>scores missions, points, tiers and badges</small></div></div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-node"><span class="fi">🔺</span><div><b>Delta tables</b><small>per-user results, refreshed every few hours</small></div></div>
+      <div class="flow-arrow">↓</div>
+      <div class="flow-node accent-node"><span class="fi">🧭</span><div><b>Databricks App</b><small>personal dashboard, workspace SSO</small></div></div>
+    </div>
+  </div>
+
+</div>
+
+<section class="wrap" id="tiers">
+  <div class="section-head">
+    <h2>Four tiers to climb</h2>
+    <p>Total points move you up a tier. Quest Lite re-keys the ladder to a few meaningful milestones — a long-term personal goal, with no weekly race.</p>
+  </div>
+  <div class="tiers">
+    <div class="tier"><div class="dot" style="background:#64748B"></div><b>Starter</b><span class="pts">0 pts</span><span class="sub">everyone begins here</span></div>
+    <div class="tier"><div class="dot" style="background:#CD7F32"></div><b>Bronze</b><span class="pts">5,000 pts</span><span class="sub">consistent platform use</span></div>
+    <div class="tier"><div class="dot" style="background:#CBD5E1"></div><b>Silver</b><span class="pts">7,500 pts</span><span class="sub">broad, regular adoption</span></div>
+    <div class="tier"><div class="dot" style="background:#F5B72E"></div><b>Gold</b><span class="pts">10,000 pts</span><span class="sub">a true platform champion</span></div>
+  </div>
+  <p class="ladder-note">Points come from completing missions — platform actions detected from system tables, plus the self-attested Get Started courses. A Get Started course is +250 points and the Databricks Learner bonus is +500, so learning alone can move you a meaningful way up the ladder.</p>
+</section>
+
+<section class="wrap" id="lite">
+  <div class="section-head">
+    <h2>Lite vs. the full Quest</h2>
+    <p>Same engine, trimmed surfaces. Here's what's different.</p>
+  </div>
+  <div class="compare">
+    <div class="compare-row compare-head"><div>Surface</div><div>Quest Lite</div><div>Full Quest</div></div>
+    <div class="compare-row"><div class="feat">Leaderboard / ranking</div><div class="lite">Removed</div><div class="full">Included</div></div>
+    <div class="compare-row"><div class="feat">Prizes / rewards</div><div class="lite">Removed</div><div class="full">Included</div></div>
+    <div class="compare-row"><div class="feat">Personal points &amp; tier</div><div class="lite">Yes</div><div class="full">Yes</div></div>
+    <div class="compare-row"><div class="feat">Tiers</div><div class="lite">Starter · Bronze · Silver · Gold</div><div class="full">Five-tier ladder</div></div>
+    <div class="compare-row"><div class="feat">Missions &amp; Get Started training</div><div class="lite">Yes</div><div class="full">Yes</div></div>
+    <div class="compare-row"><div class="feat">Best for</div><div class="lite">Small teams, low pressure</div><div class="full">Orgs, friendly competition</div></div>
+  </div>
+</section>
+
+<section class="wrap" id="how">
+  <div class="section-head">
+    <h2>How it works</h2>
+    <p>Three moving parts, all native to Databricks.</p>
+  </div>
+  <div class="steps">
+    <div class="step"><div class="n">1</div><h4>Read system tables</h4><p>A scheduled job scans <code>system.billing.usage</code>, <code>system.query.history</code>, <code>system.lakeflow.*</code> and <code>system.access.audit</code> for real activity.</p></div>
+    <div class="step"><div class="n">2</div><h4>Score missions &amp; tiers</h4><p>Activity — plus any self-attested Get Started courses — becomes mission completions, points, streaks, tiers and badges, written to Delta.</p></div>
+    <div class="step"><div class="n">3</div><h4>Serve the app</h4><p>A Databricks App reads the scored data (via Lakebase or a SQL warehouse) and shows each person their own dashboard.</p></div>
+  </div>
+</section>
+
+<section class="wrap" id="start">
+  <div class="cta-box">
+    <div class="section-head" style="margin-bottom:8px">
+      <h2>Deploy Quest Lite in your workspace</h2>
+      <p>Clone the repo and run one script — it handles the app, the scoring job and the data backend.</p>
+    </div>
+    <div class="code" style="max-width:680px;margin-left:auto;margin-right:auto;text-align:left">
+      <span class="c"># clone and deploy into your Databricks workspace</span><br/>
+      git clone https://github.com/deepbasu123/databricks-quest-lite.git<br/>
+      cd databricks-quest-lite<br/>
+      ./deploy.sh --catalog &lt;your_catalog&gt;
+    </div>
+    <div class="cta" style="justify-content:center;margin-top:26px">
+      <a class="btn btn-primary" href="https://github.com/deepbasu123/databricks-quest-lite" target="_blank" rel="noreferrer">Get the code →</a>
+      <a class="btn" href="https://github.com/deepbasu123/databricks-quest-lite/blob/main/SETUP.md" target="_blank" rel="noreferrer">Read the setup guide</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>Databricks Quest Lite — personal platform-adoption progress for small teams. Built on System Tables, Delta, Lakebase and Databricks Apps.</p>
+    <p style="margin-top:8px"><a href="https://github.com/deepbasu123/databricks-quest-lite">github.com/deepbasu123/databricks-quest-lite</a> · a lite fork of <a href="https://github.com/databricks-solutions/databricks-quest">databricks-quest</a></p>
+  </div>
+</footer>
+
+</body>
+</html>
