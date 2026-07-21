@@ -4,17 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Databricks Quest Lite — personal platform-adoption progress</title>
-  <meta name="description" content="A lightweight platform-adoption tracker for small teams. Personal points, tiers and missions scored straight from Unity Catalog system tables — no leaderboard, no prizes, no competition." />
+  <meta name="description" content="A personal platform-adoption tracker for teams. Points, tiers and missions scored straight from Unity Catalog system tables, so everyone can see their own progress on Databricks." />
   <link rel="canonical" href="https://deepbasu123.github.io/databricks-quest-lite/" />
   <link rel="icon" href="images/databricks-logo.svg" />
   <meta property="og:title" content="Databricks Quest Lite" />
-  <meta property="og:description" content="Personal platform-adoption progress for small teams — points, tiers and missions from system tables. No leaderboard, no prizes." />
+  <meta property="og:description" content="Personal platform-adoption progress for teams — points, tiers and missions scored automatically from Databricks system tables." />
   <meta property="og:type" content="website" />
   <style>
     :root{
       --bg:#060B10; --panel:#0C141B; --panel-2:#101B22; --line:rgba(255,255,255,.08);
       --text:#E8F0F4; --muted:#8FA6B2; --dim:#5B7280;
-      /* Lite leans calm teal/cyan (vs full Quest's orange) — signals personal, quiet, no-competition */
+      /* calm teal/cyan palette — signals a quiet, personal product */
       --teal:#12B5B0; --cyan:#22D3C5; --aqua:#7FE3D8; --amber:#F5B72E; --green:#22C55E;
       --radius:18px; --max:1160px;
     }
@@ -116,9 +116,9 @@
     .step p{color:var(--muted);font-size:14.5px}
     .step code{background:rgba(255,255,255,.06);border-radius:5px;padding:1px 6px;font-size:12.5px;color:var(--aqua)}
 
-    /* lite vs full comparison */
+    /* what's-inside feature table */
     .compare{max-width:760px;margin:0 auto;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
-    .compare-row{display:grid;grid-template-columns:1.4fr 1fr 1fr;align-items:center}
+    .compare-row{display:grid;grid-template-columns:1fr 1.6fr;align-items:center}
     .compare-row + .compare-row{border-top:1px solid var(--line)}
     .compare-row > div{padding:14px 18px;font-size:14.5px}
     .compare-head{background:rgba(255,255,255,.03);font-weight:700;color:var(--muted);font-size:12.5px;letter-spacing:.06em;text-transform:uppercase}
@@ -149,7 +149,7 @@
       <span>databricks <span class="sub">Quest Lite</span></span>
     </a>
     <nav class="nav-links">
-      <a href="#why">Why Lite</a>
+      <a href="#why">Overview</a>
       <a href="#tiers">Tiers</a>
       <a href="#how">How it works</a>
       <a class="btn" href="https://github.com/deepbasu123/databricks-quest-lite" target="_blank" rel="noreferrer">GitHub</a>
@@ -159,9 +159,9 @@
 
 <a id="top"></a>
 <section class="hero wrap">
-  <span class="eyebrow reveal">The lightweight fork · built on Databricks</span>
-  <h1 class="reveal" style="animation-delay:.05s">Personal adoption progress,<br/><span class="grad">without the competition</span></h1>
-  <p class="lead reveal" style="animation-delay:.12s">Quest Lite is a small-team platform-adoption tracker. It scores each person's real work on Databricks — pipelines, jobs, queries, models, courses — straight from Unity Catalog <strong>system tables</strong>, and shows everyone their own points and tier. <strong>No leaderboard. No prizes. No ranking.</strong> Just a quiet way for a team to see itself grow.</p>
+  <span class="eyebrow reveal">Built on Databricks</span>
+  <h1 class="reveal" style="animation-delay:.05s">See your own progress<br/><span class="grad">on Databricks</span></h1>
+  <p class="lead reveal" style="animation-delay:.12s">Quest Lite is a personal platform-adoption tracker. It scores each person's real work on Databricks — pipelines, jobs, queries, models, courses — straight from Unity Catalog <strong>system tables</strong>, and gives everyone their own points, tier and momentum. A calm, private view of how far you've come and what to reach for next.</p>
   <div class="cta reveal" style="animation-delay:.18s">
     <a class="btn btn-primary" href="https://github.com/deepbasu123/databricks-quest-lite" target="_blank" rel="noreferrer">View on GitHub →</a>
     <a class="btn" href="#start">Deploy it</a>
@@ -171,11 +171,11 @@
 
 <section class="wrap" id="why">
   <div class="section-head">
-    <h2>Built for small teams</h2>
-    <p>Same scoring engine as Databricks Quest — the ranking and reward surfaces removed, so it stays low-pressure.</p>
+    <h2>Your progress, made visible</h2>
+    <p>A calm, personal way to see how you're growing on the platform — every point earned from real work.</p>
   </div>
   <div class="cards">
-    <div class="card"><div class="ico">🧭</div><h3>Personal, not competitive</h3><p>Everyone sees only their own progress and tier. There is no leaderboard and no cross-team ranking.</p></div>
+    <div class="card"><div class="ico">🧭</div><h3>Your own journey</h3><p>Everyone gets a private view of their points, tier and momentum — a personal picture of progress on Databricks.</p></div>
     <div class="card"><div class="ico">⚡</div><h3>Zero manual tracking</h3><p>Platform missions are detected automatically from system tables — nobody logs anything by hand.</p></div>
     <div class="card"><div class="ico">🎓</div><h3>Learning built in</h3><p>Tick off free Databricks Academy "Get Started" courses to earn points on the honor system.</p></div>
     <div class="card"><div class="ico">🧱</div><h3>100% Databricks-native</h3><p>System Tables, Delta, Lakebase and Databricks Apps. Deploys into your own workspace.</p></div>
@@ -188,11 +188,11 @@
     <div class="txt">
       <div class="tag">Personal dashboard</div>
       <h3>Everyone gets their own journey</h3>
-      <p>A personalised overview shows your tier, total points, weekly momentum, streak, product breadth, badges and the next mission to tackle — and nobody else's numbers.</p>
+      <p>A personalised overview shows your tier, total points, weekly momentum, streak, product breadth, badges and the next mission to tackle — all in one place.</p>
       <ul>
         <li>Live progress toward your next tier</li>
         <li>Recommended next mission, detected from your activity</li>
-        <li>Your own weekly and monthly points — never a ranking</li>
+        <li>Your own weekly and monthly points and streak</li>
       </ul>
     </div>
     <div class="flow">
@@ -275,7 +275,7 @@
 <section class="wrap" id="tiers">
   <div class="section-head">
     <h2>Four tiers to climb</h2>
-    <p>Total points move you up a tier. Quest Lite re-keys the ladder to a few meaningful milestones — a long-term personal goal, with no weekly race.</p>
+    <p>Total points move you up a tier — a set of meaningful milestones that give everyone a long-term goal to work toward.</p>
   </div>
   <div class="tiers">
     <div class="tier"><div class="dot" style="background:#64748B"></div><b>Starter</b><span class="pts">0 pts</span><span class="sub">everyone begins here</span></div>
@@ -286,19 +286,18 @@
   <p class="ladder-note">Points come from completing missions — platform actions detected from system tables, plus the self-attested Get Started courses. A Get Started course is +250 points and the Databricks Learner bonus is +500, so learning alone can move you a meaningful way up the ladder.</p>
 </section>
 
-<section class="wrap" id="lite">
+<section class="wrap" id="inside">
   <div class="section-head">
-    <h2>Lite vs. the full Quest</h2>
-    <p>Same engine, trimmed surfaces. Here's what's different.</p>
+    <h2>What's inside</h2>
+    <p>Everything Quest Lite gives each person, out of the box.</p>
   </div>
   <div class="compare">
-    <div class="compare-row compare-head"><div>Surface</div><div>Quest Lite</div><div>Full Quest</div></div>
-    <div class="compare-row"><div class="feat">Leaderboard / ranking</div><div class="lite">Removed</div><div class="full">Included</div></div>
-    <div class="compare-row"><div class="feat">Prizes / rewards</div><div class="lite">Removed</div><div class="full">Included</div></div>
-    <div class="compare-row"><div class="feat">Personal points &amp; tier</div><div class="lite">Yes</div><div class="full">Yes</div></div>
-    <div class="compare-row"><div class="feat">Tiers</div><div class="lite">Starter · Bronze · Silver · Gold</div><div class="full">Five-tier ladder</div></div>
-    <div class="compare-row"><div class="feat">Missions &amp; Get Started training</div><div class="lite">Yes</div><div class="full">Yes</div></div>
-    <div class="compare-row"><div class="feat">Best for</div><div class="lite">Small teams, low pressure</div><div class="full">Orgs, friendly competition</div></div>
+    <div class="compare-row"><div class="feat">Personal dashboard</div><div class="lite">Your tier, points, streak, badges &amp; next mission</div></div>
+    <div class="compare-row"><div class="feat">Missions</div><div class="lite">55 across 9 tracks, auto-detected from system tables</div></div>
+    <div class="compare-row"><div class="feat">Get Started training</div><div class="lite">11 free Academy courses, self-attested</div></div>
+    <div class="compare-row"><div class="feat">Tiers</div><div class="lite">Starter · Bronze · Silver · Gold</div></div>
+    <div class="compare-row"><div class="feat">Scoring</div><div class="lite">Refreshed automatically every few hours</div></div>
+    <div class="compare-row"><div class="feat">Runs</div><div class="lite">Entirely inside your own Databricks workspace</div></div>
   </div>
 </section>
 
@@ -335,8 +334,8 @@
 
 <footer>
   <div class="wrap">
-    <p>Databricks Quest Lite — personal platform-adoption progress for small teams. Built on System Tables, Delta, Lakebase and Databricks Apps.</p>
-    <p style="margin-top:8px"><a href="https://github.com/deepbasu123/databricks-quest-lite">github.com/deepbasu123/databricks-quest-lite</a> · a lite fork of <a href="https://github.com/databricks-solutions/databricks-quest">databricks-quest</a></p>
+    <p>Databricks Quest Lite — personal platform-adoption progress for teams. Built on System Tables, Delta, Lakebase and Databricks Apps.</p>
+    <p style="margin-top:8px"><a href="https://github.com/deepbasu123/databricks-quest-lite">github.com/deepbasu123/databricks-quest-lite</a></p>
   </div>
 </footer>
 
