@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Databricks Quest Lite — personal platform-adoption progress</title>
-  <meta name="description" content="A personal platform-adoption tracker for teams. Points, tiers and missions scored straight from Unity Catalog system tables, so everyone can see their own progress on Databricks." />
+  <title>Databricks Quest Lite — gamified training &amp; enablement</title>
+  <meta name="description" content="Gamify training and enablement on Databricks. Teams earn points for Academy courses and hands-on platform skills, scored automatically from Unity Catalog system tables — from Starter to Gold." />
   <link rel="canonical" href="https://deepbasu123.github.io/databricks-quest-lite/" />
   <link rel="icon" href="images/databricks-logo.svg" />
-  <meta property="og:title" content="Databricks Quest Lite" />
-  <meta property="og:description" content="Personal platform-adoption progress for teams — points, tiers and missions scored automatically from Databricks system tables." />
+  <meta property="og:title" content="Databricks Quest Lite — gamified training &amp; enablement" />
+  <meta property="og:description" content="Gamify Databricks training and enablement — points for Academy courses and hands-on skills, scored automatically from system tables." />
   <meta property="og:type" content="website" />
   <style>
     :root{
@@ -112,7 +112,7 @@
     @media(max-width:760px){.steps{grid-template-columns:1fr}}
     .step{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:var(--radius);padding:26px}
     .step .n{width:34px;height:34px;border-radius:10px;background:rgba(18,181,176,.16);color:var(--cyan);font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
-    .step h4{font-size:17px;margin-bottom:8px}
+    .step h3{font-size:17px;margin-bottom:8px}
     .step p{color:var(--muted);font-size:14.5px}
     .step code{background:rgba(255,255,255,.06);border-radius:5px;padding:1px 6px;font-size:12.5px;color:var(--aqua)}
 
@@ -144,7 +144,7 @@
 
 <header class="nav">
   <div class="wrap nav-inner">
-    <a class="brand" href="#top">
+    <a class="brand" href="#top" aria-label="Databricks Quest Lite home">
       <img src="images/databricks-logo.svg" alt="Databricks" />
       <span>databricks <span class="sub">Quest Lite</span></span>
     </a>
@@ -159,25 +159,25 @@
 
 <a id="top"></a>
 <section class="hero wrap">
-  <span class="eyebrow reveal">Built on Databricks</span>
-  <h1 class="reveal" style="animation-delay:.05s">See your own progress<br/><span class="grad">on Databricks</span></h1>
-  <p class="lead reveal" style="animation-delay:.12s">Quest Lite is a personal platform-adoption tracker. It scores each person's real work on Databricks — pipelines, jobs, queries, models, courses — straight from Unity Catalog <strong>system tables</strong>, and gives everyone their own points, tier and momentum. A calm, private view of how far you've come and what to reach for next.</p>
+  <span class="eyebrow reveal">Gamified training &amp; enablement · built on Databricks</span>
+  <h1 class="reveal" style="animation-delay:.05s">Turn Databricks enablement<br/><span class="grad">into a game</span></h1>
+  <p class="lead reveal" style="animation-delay:.12s">Quest Lite gamifies training and enablement on Databricks. Your team earns points for completing Academy courses and for the real skills they put into practice — pipelines, queries, models, governance — all scored automatically from Unity Catalog <strong>system tables</strong>. Learning and hands-on adoption become one clear path from Starter to Gold.</p>
   <div class="cta reveal" style="animation-delay:.18s">
     <a class="btn btn-primary" href="https://github.com/deepbasu123/databricks-quest-lite" target="_blank" rel="noreferrer">View on GitHub →</a>
     <a class="btn" href="#start">Deploy it</a>
   </div>
-  <p class="hero-note reveal" style="animation-delay:.24s"><b>55 missions</b> across 9 tracks · <b>4 tiers</b> from Starter to Gold · scored automatically every few hours</p>
+  <p class="hero-note reveal" style="animation-delay:.24s"><b>11 Get Started courses</b> · <b>55 missions</b> across 9 skill tracks · <b>4 tiers</b> from Starter to Gold</p>
 </section>
 
 <section class="wrap" id="why">
   <div class="section-head">
-    <h2>Your progress, made visible</h2>
-    <p>A calm, personal way to see how you're growing on the platform — every point earned from real work.</p>
+    <h2>Enablement that sticks</h2>
+    <p>Quest Lite turns onboarding and upskilling into a game — pairing formal Academy training with the hands-on work that proves the skill.</p>
   </div>
   <div class="cards">
-    <div class="card"><div class="ico">🧭</div><h3>Your own journey</h3><p>Everyone gets a private view of their points, tier and momentum — a personal picture of progress on Databricks.</p></div>
-    <div class="card"><div class="ico">⚡</div><h3>Zero manual tracking</h3><p>Platform missions are detected automatically from system tables — nobody logs anything by hand.</p></div>
-    <div class="card"><div class="ico">🎓</div><h3>Learning built in</h3><p>Tick off free Databricks Academy "Get Started" courses to earn points on the honor system.</p></div>
+    <div class="card"><div class="ico">🎓</div><h3>Learn the platform</h3><p>Free Databricks Academy "Get Started" courses are built in as missions — tick a course to earn points and level up your skills.</p></div>
+    <div class="card"><div class="ico">🛠️</div><h3>Practice what you learn</h3><p>Points also come from real platform work — pipelines, queries, models, governance — so training turns into hands-on adoption.</p></div>
+    <div class="card"><div class="ico">📊</div><h3>See skills grow</h3><p>Each person gets a live view of their tier, streak and product breadth — a clear picture of enablement across the team.</p></div>
     <div class="card"><div class="ico">🧱</div><h3>100% Databricks-native</h3><p>System Tables, Delta, Lakebase and Databricks Apps. Deploys into your own workspace.</p></div>
   </div>
 </section>
@@ -186,52 +186,9 @@
 
   <div class="feature">
     <div class="txt">
-      <div class="tag">Personal dashboard</div>
-      <h3>Everyone gets their own journey</h3>
-      <p>A personalised overview shows your tier, total points, weekly momentum, streak, product breadth, badges and the next mission to tackle — all in one place.</p>
-      <ul>
-        <li>Live progress toward your next tier</li>
-        <li>Recommended next mission, detected from your activity</li>
-        <li>Your own weekly and monthly points and streak</li>
-      </ul>
-    </div>
-    <div class="flow">
-      <div class="flow-node"><span class="fi">🎯</span><div><b>Your tier &amp; total points</b><small>Starter → Bronze → Silver → Gold</small></div></div>
-      <div class="flow-node"><span class="fi">📈</span><div><b>Weekly momentum &amp; streak</b><small>personal, not compared to anyone</small></div></div>
-      <div class="flow-node"><span class="fi">🏅</span><div><b>Badges &amp; product breadth</b><small>recognition for range across the platform</small></div></div>
-      <div class="flow-node accent-node"><span class="fi">👉</span><div><b>Your next recommended mission</b><small>picked from what you've already done</small></div></div>
-    </div>
-  </div>
-
-  <div class="feature rev">
-    <div class="txt">
-      <div class="tag">Missions</div>
-      <h3>Points for the work you already do</h3>
-      <p>55 missions across nine tracks. Complete the real platform action and the points land on the next scoring run — no manual claim required.</p>
-      <div class="cats">
-        <span class="chip">Getting Started <b>12</b></span>
-        <span class="chip">Analytics <b>14</b></span>
-        <span class="chip">Consumption <b>8</b></span>
-        <span class="chip">Data Engineering <b>7</b></span>
-        <span class="chip">AI / ML <b>5</b></span>
-        <span class="chip">Lakebase <b>4</b></span>
-        <span class="chip">Engagement <b>3</b></span>
-        <span class="chip">Streaming <b>1</b></span>
-        <span class="chip">Governance <b>1</b></span>
-      </div>
-    </div>
-    <div class="flow">
-      <div class="flow-node"><span class="fi">⚙️</span><div><b>Auto-detected missions</b><small>scored from system-table activity</small></div></div>
-      <div class="flow-node"><span class="fi">🔁</span><div><b>One-time &amp; repeatable</b><small>weekly / monthly missions reset</small></div></div>
-      <div class="flow-node accent-node"><span class="fi">✅</span><div><b>Self-attested courses</b><small>tick a free Academy course to claim it (honor system)</small></div></div>
-    </div>
-  </div>
-
-  <div class="feature">
-    <div class="txt">
-      <div class="tag">Get Started training</div>
-      <h3>Learn the platform, earn the points</h3>
-      <p>Eleven Getting-Started missions cover the free self-paced Databricks Academy courses — Data Engineering, Machine Learning, Generative AI, SQL Analytics &amp; BI, Data Warehousing, Platform Administration, Data Governance, Lakebase, Lakehouse Architecture and AI Agents.</p>
+      <div class="tag">Formal training</div>
+      <h3>Databricks Academy, built into the game</h3>
+      <p>Eleven Getting-Started missions cover the free self-paced Databricks Academy courses — Data Engineering, Machine Learning, Generative AI, SQL Analytics &amp; BI, Data Warehousing, Platform Administration, Data Governance, Lakebase, Lakehouse Architecture and AI Agents. Onboarding a new hire or upskilling the team starts here.</p>
       <ul>
         <li>Take the free course, then tick the box to confirm — points credited instantly</li>
         <li><b>+250 points</b> per Get Started course</li>
@@ -245,6 +202,49 @@
       <div class="flow-node"><span class="fi">☑️</span><div><b>Tick "I completed this course"</b><small>points credited to you right away</small></div></div>
       <div class="flow-arrow">↓</div>
       <div class="flow-node accent-node"><span class="fi">🎖️</span><div><b>Databricks Learner</b><small>+500 bonus at 2+ completed courses</small></div></div>
+    </div>
+  </div>
+
+  <div class="feature rev">
+    <div class="txt">
+      <div class="tag">Hands-on skills</div>
+      <h3>Turn training into real platform work</h3>
+      <p>Beyond courses, 55 missions across nine skill tracks reward the work that proves enablement stuck — building pipelines, querying data, shipping models, governing it. Detected automatically from system tables, so practising the platform is the game.</p>
+      <div class="cats">
+        <span class="chip">Getting Started <b>12</b></span>
+        <span class="chip">Analytics <b>14</b></span>
+        <span class="chip">Consumption <b>8</b></span>
+        <span class="chip">Data Engineering <b>7</b></span>
+        <span class="chip">AI / ML <b>5</b></span>
+        <span class="chip">Lakebase <b>4</b></span>
+        <span class="chip">Engagement <b>3</b></span>
+        <span class="chip">Streaming <b>1</b></span>
+        <span class="chip">Governance <b>1</b></span>
+      </div>
+    </div>
+    <div class="flow">
+      <div class="flow-node"><span class="fi">⚙️</span><div><b>Auto-detected missions</b><small>scored from real system-table activity</small></div></div>
+      <div class="flow-node"><span class="fi">🔁</span><div><b>One-time &amp; repeatable</b><small>keep practising, keep earning</small></div></div>
+      <div class="flow-node accent-node"><span class="fi">🧩</span><div><b>Nine skill tracks</b><small>breadth across the whole platform</small></div></div>
+    </div>
+  </div>
+
+  <div class="feature">
+    <div class="txt">
+      <div class="tag">Progress dashboard</div>
+      <h3>See enablement take hold</h3>
+      <p>Each learner gets a personalised overview — tier, total points, streak, product breadth, badges and the next mission to tackle. A clear read on where each person is in their Databricks journey and what to learn next.</p>
+      <ul>
+        <li>Live progress toward the next tier</li>
+        <li>Recommended next mission, picked from what they've already done</li>
+        <li>Badges and product breadth that show skills widening</li>
+      </ul>
+    </div>
+    <div class="flow">
+      <div class="flow-node"><span class="fi">🎯</span><div><b>Tier &amp; total points</b><small>Starter → Bronze → Silver → Gold</small></div></div>
+      <div class="flow-node"><span class="fi">📈</span><div><b>Momentum &amp; streak</b><small>keeps the learning habit going</small></div></div>
+      <div class="flow-node"><span class="fi">🏅</span><div><b>Badges &amp; product breadth</b><small>recognition for range across the platform</small></div></div>
+      <div class="flow-node accent-node"><span class="fi">👉</span><div><b>Next recommended mission</b><small>a guided path to the next skill</small></div></div>
     </div>
   </div>
 
@@ -274,16 +274,16 @@
 
 <section class="wrap" id="tiers">
   <div class="section-head">
-    <h2>Four tiers to climb</h2>
-    <p>Total points move you up a tier — a set of meaningful milestones that give everyone a long-term goal to work toward.</p>
+    <h2>A skill ladder to climb</h2>
+    <p>Points from courses and hands-on work move each person up the tiers — a shared enablement path with a clear goal at the top.</p>
   </div>
   <div class="tiers">
-    <div class="tier"><div class="dot" style="background:#64748B"></div><b>Starter</b><span class="pts">0 pts</span><span class="sub">everyone begins here</span></div>
-    <div class="tier"><div class="dot" style="background:#CD7F32"></div><b>Bronze</b><span class="pts">5,000 pts</span><span class="sub">consistent platform use</span></div>
-    <div class="tier"><div class="dot" style="background:#CBD5E1"></div><b>Silver</b><span class="pts">7,500 pts</span><span class="sub">broad, regular adoption</span></div>
-    <div class="tier"><div class="dot" style="background:#F5B72E"></div><b>Gold</b><span class="pts">10,000 pts</span><span class="sub">a true platform champion</span></div>
+    <div class="tier"><div class="dot" style="background:#64748B"></div><b>Starter</b><span class="pts">0 pts</span><span class="sub">day one on the platform</span></div>
+    <div class="tier"><div class="dot" style="background:#CD7F32"></div><b>Bronze</b><span class="pts">5,000 pts</span><span class="sub">core skills taking hold</span></div>
+    <div class="tier"><div class="dot" style="background:#CBD5E1"></div><b>Silver</b><span class="pts">7,500 pts</span><span class="sub">confident across the platform</span></div>
+    <div class="tier"><div class="dot" style="background:#F5B72E"></div><b>Gold</b><span class="pts">10,000 pts</span><span class="sub">a fully enabled champion</span></div>
   </div>
-  <p class="ladder-note">Points come from completing missions — platform actions detected from system tables, plus the self-attested Get Started courses. A Get Started course is +250 points and the Databricks Learner bonus is +500, so learning alone can move you a meaningful way up the ladder.</p>
+  <p class="ladder-note">Points come from both sides of enablement — self-attested Get Started courses (a course is +250, and the Databricks Learner bonus is +500) plus real platform work detected from system tables. Training and practice climb the same ladder.</p>
 </section>
 
 <section class="wrap" id="inside">
@@ -292,9 +292,9 @@
     <p>Everything Quest Lite gives each person, out of the box.</p>
   </div>
   <div class="compare">
-    <div class="compare-row"><div class="feat">Personal dashboard</div><div class="lite">Your tier, points, streak, badges &amp; next mission</div></div>
-    <div class="compare-row"><div class="feat">Missions</div><div class="lite">55 across 9 tracks, auto-detected from system tables</div></div>
-    <div class="compare-row"><div class="feat">Get Started training</div><div class="lite">11 free Academy courses, self-attested</div></div>
+    <div class="compare-row"><div class="feat">Academy training</div><div class="lite">11 free Get Started courses, built in as missions</div></div>
+    <div class="compare-row"><div class="feat">Hands-on missions</div><div class="lite">55 across 9 skill tracks, auto-detected from system tables</div></div>
+    <div class="compare-row"><div class="feat">Progress dashboard</div><div class="lite">Each learner's tier, points, streak, badges &amp; next mission</div></div>
     <div class="compare-row"><div class="feat">Tiers</div><div class="lite">Starter · Bronze · Silver · Gold</div></div>
     <div class="compare-row"><div class="feat">Scoring</div><div class="lite">Refreshed automatically every few hours</div></div>
     <div class="compare-row"><div class="feat">Runs</div><div class="lite">Entirely inside your own Databricks workspace</div></div>
@@ -307,17 +307,17 @@
     <p>Three moving parts, all native to Databricks.</p>
   </div>
   <div class="steps">
-    <div class="step"><div class="n">1</div><h4>Read system tables</h4><p>A scheduled job scans <code>system.billing.usage</code>, <code>system.query.history</code>, <code>system.lakeflow.*</code> and <code>system.access.audit</code> for real activity.</p></div>
-    <div class="step"><div class="n">2</div><h4>Score missions &amp; tiers</h4><p>Activity — plus any self-attested Get Started courses — becomes mission completions, points, streaks, tiers and badges, written to Delta.</p></div>
-    <div class="step"><div class="n">3</div><h4>Serve the app</h4><p>A Databricks App reads the scored data (via Lakebase or a SQL warehouse) and shows each person their own dashboard.</p></div>
+    <div class="step"><div class="n">1</div><h3>Read system tables</h3><p>A scheduled job scans <code>system.billing.usage</code>, <code>system.query.history</code>, <code>system.lakeflow.*</code> and <code>system.access.audit</code> for real activity.</p></div>
+    <div class="step"><div class="n">2</div><h3>Score courses &amp; skills</h3><p>Self-attested Academy courses and real platform activity become mission completions, points, streaks, tiers and badges, written to Delta.</p></div>
+    <div class="step"><div class="n">3</div><h3>Serve the app</h3><p>A Databricks App reads the scored data (via Lakebase or a SQL warehouse) and shows each learner their own enablement dashboard.</p></div>
   </div>
 </section>
 
 <section class="wrap" id="start">
   <div class="cta-box">
     <div class="section-head" style="margin-bottom:8px">
-      <h2>Deploy Quest Lite in your workspace</h2>
-      <p>Clone the repo and run one script — it handles the app, the scoring job and the data backend.</p>
+      <h2>Stand up your enablement game</h2>
+      <p>Clone the repo and run one script — it handles the app, the scoring job and the data backend, all inside your own workspace.</p>
     </div>
     <div class="code" style="max-width:680px;margin-left:auto;margin-right:auto;text-align:left">
       <span class="c"># clone and deploy into your Databricks workspace</span><br/>
@@ -334,7 +334,7 @@
 
 <footer>
   <div class="wrap">
-    <p>Databricks Quest Lite — personal platform-adoption progress for teams. Built on System Tables, Delta, Lakebase and Databricks Apps.</p>
+    <p>Databricks Quest Lite — gamified training &amp; enablement on Databricks. Built on System Tables, Delta, Lakebase and Databricks Apps.</p>
     <p style="margin-top:8px"><a href="https://github.com/deepbasu123/databricks-quest-lite">github.com/deepbasu123/databricks-quest-lite</a></p>
   </div>
 </footer>
