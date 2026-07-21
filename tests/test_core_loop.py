@@ -289,16 +289,19 @@ def test_validator_variables_prefer_persisted_columns(monkeypatch):
 
 
 def test_mission_set_intact():
-    """Lite keeps all 44 earnable missions, including the 6 DBU/automation ones."""
+    """Lite keeps the 44 original earnable missions (incl. the 6 DBU/automation ones)
+    plus the 11 Get Started training missions (10 courses + Databricks Learner)."""
     from app.main import MISSION_DEFINITIONS
     ids = {m["id"] for m in MISSION_DEFINITIONS}
     kept = {"job_runner", "dlt_operator", "dbu_1k", "dbu_10k", "dbu_100", "dbu_100k"}
     assert kept <= ids, f"DBU/automation missions must remain: missing {kept - ids}"
-    assert len(MISSION_DEFINITIONS) == 44, f"expected 44 missions, got {len(MISSION_DEFINITIONS)}"
+    training = [m for m in MISSION_DEFINITIONS if m.get("detection") == "training"]
+    assert len(training) == 11, f"expected 11 Get Started training missions, got {len(training)}"
+    assert len(MISSION_DEFINITIONS) == 55, f"expected 55 missions (44 base + 11 training), got {len(MISSION_DEFINITIONS)}"
 
 
 def test_every_mission_has_doc_url():
     from app.main import MISSION_DEFINITIONS
     missing = [m["id"] for m in MISSION_DEFINITIONS if not m.get("doc_url")]
     assert not missing, f"missions missing doc_url: {missing}"
-    assert len(MISSION_DEFINITIONS) == 44, f"expected 44 missions, got {len(MISSION_DEFINITIONS)}"
+    assert len(MISSION_DEFINITIONS) == 55, f"expected 55 missions (44 base + 11 training), got {len(MISSION_DEFINITIONS)}"
